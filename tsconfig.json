@@ -17,10 +17,24 @@
     "jsx": "react-jsx",
     "paths": {
       "@/*": [
-        "./src/*"
+        "./frontend/*"
+      ],
+      "@shared/*": [
+        "./shared/*"
+      ],
+      "@backend/*": [
+        "./backend/*"
       ]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "include": [
+    "frontend",
+    "backend",
+    "shared",
+    "api",
+    "server.ts",
+    "vite.config.ts"
+  ]
 }
