@@ -537,7 +537,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
   return (
     <div className="mx-auto w-full max-w-none space-y-5 px-4 py-5 animate-in fade-in duration-200 sm:space-y-6 sm:px-6 sm:py-6 lg:px-8">
       {/* ── TOPO INSTITUCIONAL COM BREADCRUMB ───────────────────────────── */}
-      <div className="border-b border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+      <div className="rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-6 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-purple-700 dark:text-purple-300">
@@ -603,7 +603,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
 
         {/* Estatísticas Rápidas */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-slate-700">
-          <div className="border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="rounded-xl border border-slate-200/80 bg-white/45 p-4 backdrop-blur-xs dark:border-slate-800/90 dark:bg-slate-950/35">
             <span className="block text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Professores Cadastrados
             </span>
@@ -612,7 +612,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
             </span>
           </div>
 
-          <div className="border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="rounded-xl border border-slate-200/80 bg-white/45 p-4 backdrop-blur-xs dark:border-slate-800/90 dark:bg-slate-950/35">
             <span className="block text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Professores Ativos
             </span>
@@ -621,7 +621,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
             </span>
           </div>
 
-          <div className="border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="rounded-xl border border-slate-200/80 bg-white/45 p-4 backdrop-blur-xs dark:border-slate-800/90 dark:bg-slate-950/35">
             <span className="block text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Unidades Escolares
             </span>
@@ -630,7 +630,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
             </span>
           </div>
 
-          <div className="border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="rounded-xl border border-slate-200/80 bg-white/45 p-4 backdrop-blur-xs dark:border-slate-800/90 dark:bg-slate-950/35">
             <span className="block text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Unidades Ativas
             </span>
@@ -641,87 +641,91 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
         </div>
       </div>
 
-      {/* ── NAVEGAÇÃO ENTRE ABAS ─────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-2 border-b border-slate-200 dark:border-slate-700 pb-3 sm:pb-1">
-        <button
-          id="tab-btn-professores"
-          type="button"
-          onClick={() => setActiveTab('professores')}
-          className={`w-full sm:w-auto min-h-11 px-4 py-2.5 border-b-2 font-semibold text-base flex items-center justify-between sm:justify-start gap-2.5 transition-colors cursor-pointer ${
-            activeTab === 'professores'
-              ? 'border-[#005BAC] text-[#005BAC] dark:text-sky-300'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            <Users className="w-4 h-4" />
-            <span>Professores Formadores</span>
-          </div>
-          <span
-            className={`text-sm px-2 py-0.5 rounded-sm font-semibold ${
+      {/* ── NAVEGAÇÃO ENTRE ABAS (MODELO GLASS SEGMENTADO) ─────────────── */}
+      <div className="w-full rounded-xl border border-slate-200/80 bg-white/75 p-1.5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
+          <button
+            id="tab-btn-professores"
+            type="button"
+            onClick={() => setActiveTab('professores')}
+            className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all cursor-pointer ${
               activeTab === 'professores'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                ? 'bg-[#005BAC] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
             }`}
           >
-            {professores.length}
-          </span>
-        </button>
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 shrink-0" />
+              <span className="truncate">Professores Formadores</span>
+            </div>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                activeTab === 'professores'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {professores.length}
+            </span>
+          </button>
 
-        <button
-          id="tab-btn-unidades"
-          type="button"
-          onClick={() => setActiveTab('unidades')}
-          className={`w-full sm:w-auto min-h-11 px-4 py-2.5 border-b-2 font-semibold text-base flex items-center justify-between sm:justify-start gap-2.5 transition-colors cursor-pointer ${
-            activeTab === 'unidades'
-              ? 'border-[#005BAC] text-[#005BAC] dark:text-sky-300'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            <Building2 className="w-4 h-4" />
-            <span>Unidades CISEB</span>
-          </div>
-          <span
-            className={`text-sm px-2 py-0.5 rounded-sm font-semibold ${
+          <button
+            id="tab-btn-unidades"
+            type="button"
+            onClick={() => setActiveTab('unidades')}
+            className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all cursor-pointer ${
               activeTab === 'unidades'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                ? 'bg-[#005BAC] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
             }`}
           >
-            {unidades.length}
-          </span>
-        </button>
+            <div className="flex items-center gap-2">
+              <Building2 className="w-4 h-4 shrink-0" />
+              <span className="truncate">Unidades CISEB</span>
+            </div>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                activeTab === 'unidades'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {unidades.length}
+            </span>
+          </button>
 
-        <button
-          id="tab-btn-auditoria"
-          type="button"
-          onClick={() => setActiveTab('auditoria')}
-          className={`min-h-11 px-4 py-2.5 border-b-2 font-semibold text-base flex items-center gap-2.5 transition-colors cursor-pointer ${
-            activeTab === 'auditoria'
-              ? 'border-[#005BAC] text-[#005BAC] dark:text-sky-300'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <History className="w-4 h-4" />
-          <span>Auditoria & Histórico</span>
-          <span
-            className={`text-sm px-2 py-0.5 rounded-sm font-semibold ${
+          <button
+            id="tab-btn-auditoria"
+            type="button"
+            onClick={() => setActiveTab('auditoria')}
+            className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all cursor-pointer ${
               activeTab === 'auditoria'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                ? 'bg-[#005BAC] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
             }`}
           >
-            {auditLogs.length}
-          </span>
-        </button>
+            <div className="flex items-center gap-2">
+              <History className="w-4 h-4 shrink-0" />
+              <span className="truncate">Auditoria & Histórico</span>
+            </div>
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                activeTab === 'auditoria'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {auditLogs.length}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* ── ABA 1: PROFESSORES CISEB ──────────────────────────────────────── */}
       {activeTab === 'professores' && (
         <div className="space-y-6">
           {/* Barra de Ações & Filtros */}
-          <div className="flex flex-col items-stretch justify-between gap-4 border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800 sm:flex-row sm:items-center sm:p-4">
+          <div className="flex flex-col items-stretch justify-between gap-4 rounded-xl border border-slate-200/80 bg-white/75 p-3 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 sm:flex-row sm:items-center sm:p-4 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
             <div className="flex-1 flex flex-col sm:flex-row items-center gap-3">
               {/* Campo de Busca */}
               <div className="relative w-full sm:w-72">
@@ -794,7 +798,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
               <p className="text-sm font-medium">Carregando dados oficiais do Firestore...</p>
             </div>
           ) : filteredProfessores.length === 0 ? (
-            <div className="border border-dashed border-slate-200 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-800 sm:p-12">
+            <div className="rounded-xl border border-dashed border-slate-200/80 bg-white/75 p-8 text-center backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-12">
               <Users className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
                 Nenhum professor localizado
@@ -804,7 +808,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
               </p>
             </div>
           ) : (
-            <div className="overflow-hidden border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white/75 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
@@ -926,7 +930,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
       {activeTab === 'unidades' && (
         <div className="space-y-6">
           {/* Barra de Ações & Filtros */}
-          <div className="flex flex-col items-stretch justify-between gap-4 border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800 sm:flex-row sm:items-center sm:p-4">
+          <div className="flex flex-col items-stretch justify-between gap-4 rounded-xl border border-slate-200/80 bg-white/75 p-3 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 sm:flex-row sm:items-center sm:p-4 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
             <div className="flex-1 flex flex-col sm:flex-row items-center gap-3">
               {/* Campo de Busca */}
               <div className="relative w-full sm:w-80">
@@ -985,7 +989,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
               <p className="text-sm font-medium">Carregando unidades escolares do Firestore...</p>
             </div>
           ) : filteredUnidades.length === 0 ? (
-            <div className="border border-dashed border-slate-200 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-800 sm:p-12">
+            <div className="rounded-xl border border-dashed border-slate-200/80 bg-white/75 p-8 text-center backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-12">
               <Building2 className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
                 Nenhuma unidade localizada
@@ -995,7 +999,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
               </p>
             </div>
           ) : (
-            <div className="overflow-hidden border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white/75 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
@@ -1133,7 +1137,7 @@ export const AdminManagementPanel: React.FC<AdminManagementPanelProps> = ({
       {/* ── ABA 3: AUDITORIA & HISTÓRICO ──────────────────────────────────── */}
       {activeTab === 'auditoria' && (
         <div className="space-y-6">
-          <div className="border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+          <div className="rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-6 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-sm bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
                 <History className="w-5 h-5" />

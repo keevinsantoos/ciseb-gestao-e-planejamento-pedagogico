@@ -100,29 +100,31 @@ ${plan.expectativaAprendizagem || 'Sem registro'}
   return (
     <div className="max-w-4xl mx-auto py-5 px-3 sm:px-4 space-y-4">
       {/* Top Action Controls (hidden when printing) */}
-      <div className="print:hidden bg-gradient-to-r from-[#005BAC] to-[#013780] text-white p-3 sm:p-3.5 rounded-xl shadow-md flex flex-wrap items-center justify-between gap-2.5 border border-[#012b66]">
+      <div className="print:hidden rounded-xl border border-slate-200/80 bg-white/75 p-3 sm:p-3.5 backdrop-blur-md flex flex-wrap items-center justify-between gap-2.5 dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-white/10 rounded-lg border border-white/20">
-            <FileCheck className="w-4 h-4 text-amber-300" />
+          <div className="p-1.5 bg-[#005BAC]/10 dark:bg-sky-400/15 rounded-lg border border-[#005BAC]/20 dark:border-sky-400/25">
+            <FileCheck className="w-4 h-4 text-[#005BAC] dark:text-sky-400" />
           </div>
-          <span className="text-xs font-black uppercase tracking-tight">Relatório Oficial de Atendimento</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            Relatório Oficial de Atendimento
+          </span>
         </div>
 
         <div className="flex items-center flex-wrap gap-2 text-xs">
           <button
             onClick={handleCopyMarkdown}
-            className="px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-white font-bold uppercase rounded-lg transition-all flex items-center gap-1.5 cursor-pointer border border-white/15"
+            className="px-3 py-1.5 rounded-lg border border-slate-200/80 bg-white/55 hover:bg-white/90 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:bg-slate-800 dark:text-slate-200 font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-amber-300" /> : <Copy className="w-3.5 h-3.5" />}
-            {copied ? 'Copiado!' : 'Copiar Texto'}
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? 'Copiado!' : 'Copiar texto'}
           </button>
 
           <button
             onClick={handlePrint}
-            className="px-3.5 py-1.5 bg-[#78BC61] hover:bg-green-600 text-white font-black uppercase rounded-lg shadow-sm transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="px-3.5 py-1.5 bg-[#005BAC] hover:bg-[#004e96] text-white font-semibold rounded-lg shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
             <Printer className="w-3.5 h-3.5" />
-            IMPRIMIR / PDF
+            <span>Imprimir / PDF</span>
           </button>
         </div>
       </div>

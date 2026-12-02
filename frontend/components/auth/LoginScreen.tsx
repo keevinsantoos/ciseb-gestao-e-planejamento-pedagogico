@@ -14,6 +14,7 @@ import {
 import { DEFAULT_SUPPORT_URL } from '@/components/layout/Header';
 import { DEFAULT_UNIT_SLIDES, UnitSlide } from '@/data/unitSlides';
 import CisebVisualCarousel from './CisebVisualCarousel';
+import { TextureOverlay } from '@/components/ui/texture-overlay';
 
 interface LoginScreenProps {
   onLogin: (user: AuthUser) => void;
@@ -53,6 +54,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B1F33]/80 via-[#0B1F33]/70 to-[#0B1F33]/95" />
+        <TextureOverlay texture="grid" variant="onDark" opacity={0.55} />
 
         <section className="relative z-10 flex w-full max-w-[1200px] flex-col items-center text-center">
           <div className="mb-10 grid w-full max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center gap-2 sm:mb-12 sm:gap-6">
@@ -127,7 +129,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       isDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-900'
     }`}
   >
-    <section className="flex min-h-[100svh] flex-col justify-center px-6 py-10 sm:px-12 lg:px-[9vw]">
+    <section className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden px-6 py-10 sm:px-12 lg:px-[9vw]">
+      <TextureOverlay texture="grid" opacity={0.75} className="-z-10" />
       <div className="mx-auto w-full max-w-lg text-center">
         <button
           type="button"
@@ -174,10 +177,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     </section>
 
     <section
-      className={`min-h-[560px] px-6 py-8 text-white sm:px-10 sm:py-10 lg:min-h-screen lg:rounded-l-[32px] lg:px-12 lg:py-12 ${
+      className={`relative isolate overflow-hidden min-h-[560px] px-6 py-8 text-white sm:px-10 sm:py-10 lg:min-h-screen lg:rounded-l-[32px] lg:px-12 lg:py-12 ${
         isDark ? 'bg-[#0B1F33]' : 'bg-[#064D91]'
       }`}
     >
+      <TextureOverlay texture="grid" variant="onDark" opacity={0.5} className="-z-10" />
       <div className="mx-auto flex min-h-[500px] max-w-3xl flex-col lg:min-h-[calc(100vh-6rem)]">
         <div className="flex items-center justify-center gap-4 py-2 sm:gap-6">
           <DinovLogo

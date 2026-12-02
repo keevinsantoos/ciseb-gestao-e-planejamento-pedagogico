@@ -30,7 +30,7 @@ export const Hub: React.FC<HubProps> = ({
   };
 
   return (
-    <div className="flex-1 w-full bg-slate-50 dark:bg-slate-900 flex flex-col font-sans transition-colors duration-300">
+    <div className="flex-1 w-full bg-transparent flex flex-col font-sans transition-colors duration-300">
       {/* MAIN HUB CONTENT */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col">
         {/* Welcome Section */}
