@@ -46,6 +46,7 @@ interface HeaderProps {
   onToggleAiDrawer: () => void;
   onOpenPrint: () => void;
   onOpenAccountsModal?: () => void;
+  onOpenPlannerFormConfig?: () => void;
   onOpenUnitModal?: () => void;
   onChangePassword?: () => void;
   onOpenSupport?: () => void;
@@ -72,6 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleAiDrawer,
   onOpenPrint,
   onOpenAccountsModal,
+  onOpenPlannerFormConfig,
   onOpenUnitModal,
   onChangePassword,
   onOpenSupport,
@@ -144,11 +146,11 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
   return (
-    <header className="sticky top-0 z-30 bg-[#0B1F33] text-white border-b border-white/10 shadow-sm print:hidden transition-colors">
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white text-slate-800 shadow-sm print:hidden transition-colors dark:border-white/10 dark:bg-[#0B1F33] dark:text-white">
       {/* Top Banner with Official CISEB / SEDUC PA Branding */}
       <div className="w-full px-2 sm:px-6 py-1 flex flex-row items-center justify-between gap-2 relative z-40">
         {/* Brand identity */}
-        <div 
+        <div
           onClick={onBackToHub}
           className="flex items-center shrink-0 cursor-pointer group"
           title="CISEB - Início / Hub"
@@ -165,13 +167,13 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex w-[250px] shrink-0 items-center justify-center gap-2 transition-all group-hover:scale-105 sm:w-[400px] sm:gap-3 lg:w-[420px] lg:gap-4 xl:w-[500px]"
           >
             <DinovLogo
-              className="h-[45px] w-auto drop-shadow-md sm:h-[72px] lg:h-[76px] xl:h-[90px]"
-              variant="light"
+              className="h-[45px] w-auto sm:h-[72px] lg:h-[76px] xl:h-[90px]"
+              variant={theme === 'dark' ? 'light' : 'dark'}
             />
-            <div className="h-6 w-px shrink-0 bg-white/25 sm:h-12 lg:h-14 xl:h-16" aria-hidden="true" />
+            <div className="h-6 w-px shrink-0 bg-[#005BAC]/25 sm:h-12 lg:h-14 xl:h-16 dark:bg-white/25" aria-hidden="true" />
             <CisebLogo
-              className="h-[45px] w-auto drop-shadow-md sm:h-[72px] lg:h-[76px] xl:h-[90px]"
-              variant="light"
+              className="h-[45px] w-auto sm:h-[72px] lg:h-[76px] xl:h-[90px]"
+              variant={theme === 'dark' ? 'light' : 'dark'}
             />
           </div>
         </div>
@@ -180,21 +182,21 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="lg:hidden p-2 rounded-xl text-white hover:bg-white/10 active:bg-white/20 transition-colors cursor-pointer"
+          className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-200 active:bg-slate-300 transition-colors cursor-pointer dark:text-white dark:hover:bg-white/10 dark:active:bg-white/20"
           aria-label="Abrir menu mobile"
         >
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
 
         {/* Action Controls & Navigation (Desktop) */}
-        <div className="hidden lg:flex flex-1 items-center justify-start flex-wrap gap-2 sm:gap-3 text-xs">
+        <div className="hidden lg:flex flex-1 items-center justify-start flex-wrap gap-2 sm:gap-3 text-sm">
           {/* Main Controls Dock */}
           {activeView !== 'hub' && (
             <div className="ml-[clamp(1rem,8vw,8rem)] flex flex-wrap items-center justify-start gap-1">
               {/* Back to Hub (if available) */}
               <button
                 onClick={onBackToHub}
-                className="px-2.5 py-1.5 rounded-md text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer text-white/75 hover:text-white hover:bg-white/5"
+                className="px-2.5 py-1.5 rounded-md text-lg font-semibold transition-all flex items-center gap-1.5 cursor-pointer text-slate-600 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/5"
                 title="Voltar ao Início"
               >
                 Início
@@ -205,10 +207,10 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   onClick={() => setActiveView('edit')}
                   aria-current={activeView === 'edit' || activeView === 'report' ? 'page' : undefined}
-                  className={`px-2.5 py-1.5 rounded-md text-sm font-semibold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-md text-base font-semibold transition-all cursor-pointer ${
                     activeView === 'edit' || activeView === 'report'
-                      ? 'text-[#D9A441]'
-                      : 'text-white/75 hover:text-white hover:bg-white/5'
+                      ? 'text-[#005BAC] dark:text-[#D9A441]'
+                      : 'text-slate-600 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/5'
                   }`}
                 >
                   Plano de Trabalho
@@ -225,10 +227,10 @@ export const Header: React.FC<HeaderProps> = ({
                     setActiveView('monitoring');
                   }}
                   aria-current={activeView === 'monitoring' ? 'page' : undefined}
-                  className={`px-2.5 py-1.5 rounded-md text-sm font-semibold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-md text-base font-semibold transition-all cursor-pointer ${
                     activeView === 'monitoring'
-                      ? 'text-[#D9A441]'
-                      : 'text-white/75 hover:text-white hover:bg-white/5'
+                      ? 'text-[#005BAC] dark:text-[#D9A441]'
+                      : 'text-slate-600 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/5'
                   }`}
                 >
                   Painel de Monitoramento
@@ -241,10 +243,10 @@ export const Header: React.FC<HeaderProps> = ({
                     type="button"
                     aria-pressed={monitoringSection === 'overview'}
                     onClick={() => onMonitoringSectionChange?.('overview')}
-                    className={`px-2.5 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-md text-base font-semibold transition-colors ${
                       monitoringSection === 'overview'
-                        ? 'text-[#D9A441]'
-                        : 'text-white/65 hover:text-white hover:bg-white/5'
+                        ? 'text-[#005BAC] dark:text-[#D9A441]'
+                        : 'text-slate-500 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/65 dark:hover:text-white dark:hover:bg-white/5'
                     }`}
                   >
                     Visão geral
@@ -253,10 +255,10 @@ export const Header: React.FC<HeaderProps> = ({
                     type="button"
                     aria-pressed={monitoringSection === 'administration'}
                     onClick={() => onMonitoringSectionChange?.('administration')}
-                    className={`px-2.5 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-md text-base font-semibold transition-colors ${
                       monitoringSection === 'administration'
-                        ? 'text-[#D9A441]'
-                        : 'text-white/65 hover:text-white hover:bg-white/5'
+                        ? 'text-[#005BAC] dark:text-[#D9A441]'
+                        : 'text-slate-500 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/65 dark:hover:text-white dark:hover:bg-white/5'
                     }`}
                   >
                     Administração
@@ -273,10 +275,10 @@ export const Header: React.FC<HeaderProps> = ({
                       type="button"
                       aria-current={activeView === 'edit' ? 'page' : undefined}
                       onClick={() => setActiveView('edit')}
-                      className={`px-2.5 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                      className={`px-2.5 py-1.5 rounded-md text-base font-semibold transition-colors ${
                         activeView === 'edit'
-                          ? 'text-[#D9A441]'
-                          : 'text-white/65 hover:text-white hover:bg-white/5'
+                          ? 'text-[#005BAC] dark:text-[#D9A441]'
+                          : 'text-slate-500 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/65 dark:hover:text-white dark:hover:bg-white/5'
                       }`}
                     >
                       Formulário
@@ -285,36 +287,36 @@ export const Header: React.FC<HeaderProps> = ({
                       type="button"
                       aria-current={activeView === 'report' ? 'page' : undefined}
                       onClick={() => setActiveView('report')}
-                      className={`px-2.5 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                      className={`px-2.5 py-1.5 rounded-md text-base font-semibold transition-colors ${
                         activeView === 'report'
-                          ? 'text-[#D9A441]'
-                          : 'text-white/65 hover:text-white hover:bg-white/5'
+                          ? 'text-[#005BAC] dark:text-[#D9A441]'
+                          : 'text-slate-500 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/65 dark:hover:text-white dark:hover:bg-white/5'
                       }`}
                     >
                       Relatório
                     </button>
                   </div>
 
-                  <div className="w-px h-4 bg-white/15 mx-1 rounded-full" />
+                  <div className="w-px h-4 bg-slate-300 dark:bg-white/15 mx-1 rounded-full" />
 
                   <button
                     onClick={onNewPlan}
-                    className="px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer text-white/75 hover:text-white hover:bg-white/5"
+                    className="px-3 py-2 rounded-md text-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer text-slate-600 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/5"
                     title="Iniciar novo plano"
                   >
-                    <PlusCircle className="w-4 h-4 text-[#D9A441]" />
+                    <PlusCircle className="w-4 h-4 text-amber-700 dark:text-[#D9A441]" />
                     <span>Novo</span>
                   </button>
 
                   <button
                     onClick={onOpenHistory}
-                    className="px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5 relative cursor-pointer text-white/70 hover:text-white hover:bg-white/5"
+                    className="px-3 py-2 rounded-md text-lg font-medium transition-colors flex items-center gap-1.5 relative cursor-pointer text-slate-600 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/70 dark:hover:text-white dark:hover:bg-white/5"
                     title="Ver planos salvos"
                   >
                     <History className="w-4 h-4" />
                     Salvos
                     {savedCount > 0 && (
-                      <span className="text-xs font-bold text-[#D9A441]">
+                      <span className="text-xs font-bold text-amber-700 dark:text-[#D9A441]">
                         {savedCount}
                       </span>
                     )}
@@ -322,7 +324,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                   <button
                     onClick={onOpenGuide}
-                    className="px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer text-white/70 hover:text-white hover:bg-white/5"
+                    className="px-3 py-2 rounded-md text-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer text-slate-600 hover:text-[#005BAC] hover:bg-slate-200/70 dark:text-white/70 dark:hover:text-white dark:hover:bg-white/5"
                     title="Consultar Referencial Curricular de Computação do Pará"
                   >
                     <BookOpen className="w-4 h-4" />
@@ -350,7 +352,7 @@ export const Header: React.FC<HeaderProps> = ({
                     ? 'Erro ao salvar plano'
                     : 'Salvar plano'
                 }
-                className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/5 disabled:opacity-50 transition-colors cursor-pointer"
+                className="p-2 rounded-lg text-slate-600 hover:text-[#005BAC] hover:bg-slate-200/70 disabled:opacity-50 transition-colors cursor-pointer dark:text-white/70 dark:hover:text-white dark:hover:bg-white/5"
                 title={
                   saveStatus === 'saving'
                     ? 'Salvando...'
@@ -362,11 +364,11 @@ export const Header: React.FC<HeaderProps> = ({
                 }
               >
                 {saveStatus === 'saving' ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-sky-300" />
+                  <Loader2 className="w-4 h-4 animate-spin text-sky-700 dark:text-sky-300" />
                 ) : saveStatus === 'saved' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 ) : saveStatus === 'error' ? (
-                  <AlertCircle className="w-4 h-4 text-rose-400" />
+                  <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400" />
                 ) : (
                   <Save className="w-4 h-4" />
                 )}
@@ -378,14 +380,14 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="p-2 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center cursor-pointer text-[#D9A441] hover:text-white hover:bg-white/5 active:scale-95"
+                className="p-2 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center cursor-pointer text-sky-700 hover:text-[#005BAC] hover:bg-slate-200/70 active:scale-95 dark:text-[#D9A441] dark:hover:text-white dark:hover:bg-white/5"
                 title={theme === 'dark' ? 'Ativar Modo Claro' : 'Ativar Modo Escuro'}
                 aria-label="Alternar modo claro e escuro"
               >
                 {theme === 'dark' ? (
                   <Sun className="w-4 h-4 text-amber-300 transition-transform duration-300 hover:rotate-45" />
                 ) : (
-                  <Moon className="w-4 h-4 text-sky-200 transition-transform duration-300 hover:-rotate-12" />
+                  <Moon className="w-4 h-4 text-sky-700 transition-transform duration-300 hover:-rotate-12 dark:text-sky-200" />
                 )}
               </button>
             )}
@@ -397,8 +399,8 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setIsSettingsOpen(!isSettingsOpen)}
                 className={`p-2 rounded-lg text-xs font-bold uppercase transition-all flex items-center justify-center cursor-pointer ${
                   isSettingsOpen
-                    ? 'bg-white/10 text-[#D9A441]'
-                    : 'text-white/75 hover:bg-white/5 hover:text-white'
+                    ? 'bg-slate-200 text-[#005BAC] dark:bg-white/10 dark:text-[#D9A441]'
+                    : 'text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white'
                 }`}
                 title="Configurações e Suporte"
                 aria-expanded={isSettingsOpen}
@@ -406,14 +408,14 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <Settings
                   className={`w-4 h-4 transition-transform duration-300 ${
-                    isSettingsOpen ? 'rotate-90 text-[#005BAC]' : 'text-amber-300'
+                    isSettingsOpen ? 'rotate-90 text-[#005BAC]' : 'text-amber-700 dark:text-amber-300'
                   }`}
                 />
               </button>
 
               {/* Dropdown Box */}
               {isSettingsOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700 py-2 text-slate-800 dark:text-slate-100 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 mt-2 w-64 bg-slate-50 dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 py-2 text-slate-800 dark:text-slate-100 z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="px-3.5 py-2 border-b border-slate-100 dark:border-slate-700">
                     <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-400">
                       Opções & Configurações
@@ -433,7 +435,7 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={() => {
                           onToggleTheme();
                         }}
-                        className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#005BAC] dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-slate-700/60 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-left text-sm font-bold text-slate-700 dark:text-slate-200 hover:text-[#005BAC] dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-slate-700/60 transition-colors flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5">
                           <div className="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
@@ -460,7 +462,7 @@ export const Header: React.FC<HeaderProps> = ({
                           setIsSettingsOpen(false);
                           onOpenUnitModal();
                         }}
-                        className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#005BAC] dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-slate-700/60 transition-colors flex items-center gap-2.5 cursor-pointer"
+                        className="w-full px-3.5 py-2 text-left text-sm font-bold text-slate-700 dark:text-slate-200 hover:text-[#005BAC] dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-slate-700/60 transition-colors flex items-center gap-2.5 cursor-pointer"
                       >
                         <div className="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
                           <Building2 className="w-3.5 h-3.5" />
@@ -478,7 +480,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <button
                       type="button"
                       onClick={handleOpenSupport}
-                      className="w-full px-3.5 py-2 text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#005BAC] dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-slate-700/60 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                      className="w-full px-3.5 py-2 text-left text-sm font-bold text-slate-700 dark:text-slate-200 hover:text-[#005BAC] dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-slate-700/60 transition-colors flex items-center justify-between gap-2 cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5">
                         <div className="w-6 h-6 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-[#005BAC] dark:text-sky-300 flex items-center justify-center shrink-0">
@@ -514,6 +516,21 @@ export const Header: React.FC<HeaderProps> = ({
                             </span>
                           </div>
                         </button>
+                        {onOpenPlannerFormConfig && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsSettingsOpen(false);
+                              onOpenPlannerFormConfig();
+                            }}
+                            className="w-full px-3.5 py-2 text-left text-sm font-bold text-slate-700 hover:bg-sky-50 hover:text-[#005BAC] dark:text-slate-200 dark:hover:bg-slate-700/60 dark:hover:text-sky-300 transition-colors flex items-center gap-2.5 cursor-pointer"
+                          >
+                            <div className="w-6 h-6 rounded-lg bg-sky-100 text-[#005BAC] dark:bg-sky-900/40 dark:text-sky-300 flex items-center justify-center shrink-0">
+                              <FileText className="w-3.5 h-3.5" />
+                            </div>
+                            Configurar formulário
+                          </button>
+                        )}
                       </>
                     )}
                   </div>
@@ -523,7 +540,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Logged in User Profile & Logout */}
             {currentUser && (
-              <div className="flex items-center gap-2 pl-2 ml-1 border-l border-white/10">
+              <div className="flex items-center gap-2 pl-2 ml-1 border-l border-slate-300 dark:border-white/10">
                 <button
                   type="button"
                   onClick={onOpenUnitModal}
@@ -545,7 +562,7 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                   </div>
                   <div className="hidden min-w-0 flex-1 leading-snug">
-                    <div className="font-semibold text-white text-[13px] truncate group-hover:text-sky-100 transition-colors">
+                    <div className="font-semibold text-slate-800 text-sm truncate group-hover:text-[#005BAC] transition-colors dark:text-white dark:group-hover:text-sky-100">
                       {formatDisplayName(currentUser.nome)}
                     </div>
                     <div className="text-[11px] text-sky-100/75 dark:text-slate-300/80 truncate lowercase font-normal">
@@ -557,7 +574,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {onLogout && (
                   <button
                     onClick={onLogout}
-                    className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-lg text-slate-600 hover:text-[#005BAC] hover:bg-slate-200/70 transition-colors cursor-pointer shrink-0 dark:text-white/70 dark:hover:text-white dark:hover:bg-white/10"
                     title="Sair / Trocar de Usuário"
                     aria-label="Sair do sistema"
                   >
@@ -572,15 +589,15 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Progress sub-bar for form completeness */}
       {activeView === 'edit' && (
-        <div className="bg-[#0B1F33] border-t border-white/10 px-4 sm:px-6 py-1 text-xs flex items-center justify-between gap-2 text-white/90 overflow-hidden">
-          <div className="flex items-center gap-2 text-[11px] min-w-0 truncate">
-            <span className="font-bold uppercase text-white/85 truncate">
+        <div className="bg-slate-200/80 border-t border-slate-300 px-4 sm:px-6 py-1.5 text-sm flex items-center justify-between gap-2 text-slate-700 overflow-hidden dark:bg-[#0B1F33] dark:border-white/10 dark:text-white/90">
+          <div className="flex items-center gap-2 text-xs min-w-0 truncate">
+            <span className="font-bold uppercase text-slate-700 truncate dark:text-white/85">
               <span className="hidden sm:inline">Preenchimento de Parâmetros:</span>
               <span className="sm:hidden">Progresso:</span>
             </span>
-            <span className="font-black text-[#78BC61] shrink-0">{completionPercentage}%</span>
+            <span className="font-black text-emerald-700 shrink-0 dark:text-[#78BC61]">{completionPercentage}%</span>
           </div>
-          <div className="w-20 sm:w-44 bg-black/30 rounded-full h-1.5 overflow-hidden border border-white/10 shrink-0">
+          <div className="w-20 sm:w-44 bg-slate-300 rounded-full h-1.5 overflow-hidden border border-slate-400 shrink-0 dark:bg-black/30 dark:border-white/10">
             <div
               className={`h-full transition-all duration-500 rounded-full ${
                 completionPercentage === 100
@@ -597,19 +614,19 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Drawer */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full bg-[#0B1F33] border-b border-white/10 z-50 animate-in slide-in-from-top-2 duration-200">
+        <div className="lg:hidden absolute top-full left-0 w-full bg-slate-100 border-b border-slate-200 text-slate-800 z-50 animate-in slide-in-from-top-2 duration-200 dark:bg-[#0B1F33] dark:border-white/10 dark:text-white">
           <div className="flex flex-col py-4 px-4 gap-4">
             
             {/* Quick Actions / Navigation in Mobile */}
             {activeView !== 'hub' && (
               <>
-                <div className="grid grid-cols-2 gap-1 text-white">
+                <div className="grid grid-cols-2 gap-1">
                   <button
                     onClick={() => {
                       onBackToHub?.();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-3 rounded-lg text-sm font-medium text-white/75 hover:bg-white/5 hover:text-white"
+                    className="flex items-center gap-2 p-3 rounded-lg text-base font-medium text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white"
                   >
                     <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                     Início
@@ -621,7 +638,7 @@ export const Header: React.FC<HeaderProps> = ({
                         onSavePlan();
                         setIsMobileMenuOpen(false);
                       }}
-                      className="flex items-center gap-2 p-3 rounded-lg text-sm font-semibold text-[#D9A441] hover:bg-white/5"
+                      className="flex items-center gap-2 p-3 rounded-lg text-base font-semibold text-[#005BAC] hover:bg-slate-200/70 dark:text-[#D9A441] dark:hover:bg-white/5"
                     >
                       <Save className="w-4 h-4 shrink-0" />
                       Salvar Plano
@@ -632,7 +649,7 @@ export const Header: React.FC<HeaderProps> = ({
                         onNewPlan();
                         setIsMobileMenuOpen(false);
                       }}
-                      className="flex items-center gap-2 p-3 rounded-lg text-sm font-semibold text-[#D9A441] hover:bg-white/5"
+                      className="flex items-center gap-2 p-3 rounded-lg text-base font-semibold text-[#005BAC] hover:bg-slate-200/70 dark:text-[#D9A441] dark:hover:bg-white/5"
                     >
                       <PlusCircle className="w-4 h-4 shrink-0" />
                       Novo Plano
@@ -644,7 +661,7 @@ export const Header: React.FC<HeaderProps> = ({
                       onOpenHistory();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-3 rounded-lg text-sm font-medium text-white/75 hover:bg-white/5 hover:text-white"
+                    className="flex items-center gap-2 p-3 rounded-lg text-base font-medium text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white"
                   >
                     <History className="w-4 h-4 shrink-0" />
                     Planos Salvos
@@ -655,14 +672,14 @@ export const Header: React.FC<HeaderProps> = ({
                       onOpenGuide();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-3 rounded-lg text-sm font-medium text-white/75 hover:bg-white/5 hover:text-white"
+                    className="flex items-center gap-2 p-3 rounded-lg text-base font-medium text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white"
                   >
                     <BookOpen className="w-4 h-4 shrink-0" />
                     Referencial
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1 text-white">
+                <div className="grid grid-cols-2 gap-1">
                   {activeView !== 'monitoring' && (
                     <button
                       type="button"
@@ -672,8 +689,8 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className={`p-3 rounded-lg text-left text-sm font-semibold transition-colors ${
                         activeView === 'edit' || activeView === 'report'
-                          ? 'text-[#D9A441]'
-                          : 'text-white/75 hover:bg-white/5 hover:text-white'
+                          ? 'text-[#005BAC] dark:text-[#D9A441]'
+                          : 'text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white'
                       }`}
                     >
                       Plano de Trabalho
@@ -691,8 +708,8 @@ export const Header: React.FC<HeaderProps> = ({
                         }}
                         className={`p-3 rounded-lg text-left text-sm font-semibold transition-colors ${
                           activeView === 'monitoring'
-                            ? 'text-[#D9A441]'
-                            : 'text-white/75 hover:bg-white/5 hover:text-white'
+                            ? 'text-[#005BAC] dark:text-[#D9A441]'
+                            : 'text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white'
                         }`}
                       >
                         Painel de Monitoramento
@@ -700,14 +717,14 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                 </div>
 
-                <div className="h-px bg-white/10 my-1" />
+                <div className="h-px bg-slate-300 dark:bg-white/10 my-1" />
               </>
             )}
 
             {/* View Toggle (Only visible when on Plano de Aula) */}
             {(activeView === 'edit' || activeView === 'report') && (
               <div className="flex flex-col gap-1 mb-2">
-                <span className="text-[10px] font-semibold uppercase text-white/50 tracking-wider px-1">Visualização</span>
+                <span className="text-xs font-semibold uppercase text-slate-500 tracking-wider px-1 dark:text-white/50">Visualização</span>
                 <div className="grid grid-cols-2 gap-1">
                   <button
                     onClick={() => {
@@ -716,8 +733,8 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className={`flex items-center justify-center gap-2 p-3 rounded-lg font-semibold text-sm transition-colors ${
                       activeView === 'edit' 
-                        ? 'text-[#D9A441]'
-                        : 'text-white/65 hover:bg-white/5 hover:text-white'
+                        ? 'text-[#005BAC] dark:text-[#D9A441]'
+                        : 'text-slate-500 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/65 dark:hover:bg-white/5 dark:hover:text-white'
                     }`}
                   >
                     <FileText className="w-4 h-4 shrink-0" />
@@ -730,8 +747,8 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className={`flex items-center justify-center gap-2 p-3 rounded-lg font-semibold text-sm transition-colors ${
                       activeView === 'report' 
-                        ? 'text-[#D9A441]'
-                        : 'text-white/65 hover:bg-white/5 hover:text-white'
+                        ? 'text-[#005BAC] dark:text-[#D9A441]'
+                        : 'text-slate-500 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/65 dark:hover:bg-white/5 dark:hover:text-white'
                     }`}
                   >
                     <Printer className="w-4 h-4 shrink-0" />
@@ -743,7 +760,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {activeView === 'monitoring' && currentUser?.role === 'monitoramento' && (
               <div className="flex flex-col gap-1 mb-2">
-                <span className="text-[10px] font-semibold uppercase text-white/50 tracking-wider px-1">
+                <span className="text-xs font-semibold uppercase text-slate-500 tracking-wider px-1 dark:text-white/50">
                   Painel de Monitoramento
                 </span>
                 <div className="grid grid-cols-2 gap-1">
@@ -761,8 +778,8 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className={`p-3 rounded-lg font-semibold text-sm transition-colors ${
                         monitoringSection === section.id
-                          ? 'text-[#D9A441]'
-                          : 'text-white/75 hover:bg-white/5 hover:text-white'
+                          ? 'text-[#005BAC] dark:text-[#D9A441]'
+                          : 'text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white'
                       }`}
                     >
                       {section.label}
@@ -775,9 +792,9 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Profile & Settings in Mobile */}
             {currentUser && (
               <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between border-y border-white/10 px-3 py-3">
+                <div className="flex items-center justify-between border-y border-slate-300 px-3 py-3 dark:border-white/10">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full border border-white/20 text-[#D9A441] font-semibold flex items-center justify-center text-sm shrink-0 overflow-hidden">
+                    <div className="w-9 h-9 rounded-full border border-slate-300 text-[#005BAC] font-semibold flex items-center justify-center text-sm shrink-0 overflow-hidden dark:border-white/20 dark:text-[#D9A441]">
                       {resolvedAvatarUrl && !avatarLoadError ? (
                         <img
                           src={resolvedAvatarUrl}
@@ -791,10 +808,10 @@ export const Header: React.FC<HeaderProps> = ({
                       )}
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="font-semibold text-white text-sm truncate">
+                      <span className="font-semibold text-slate-800 text-base truncate dark:text-white">
                         {formatDisplayName(currentUser.nome)}
                       </span>
-                      <span className="text-xs text-white/50 lowercase font-normal truncate">
+                      <span className="text-sm text-slate-500 lowercase font-normal truncate dark:text-white/50">
                         {currentUser.email}
                       </span>
                     </div>
@@ -804,10 +821,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <button
                       type="button"
                       onClick={onToggleTheme}
-                      className="p-2 rounded-lg text-white/75 hover:bg-white/5 hover:text-white transition-colors"
+                      className="p-2 rounded-lg text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] transition-colors dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white"
                       title="Alternar Tema"
                     >
-                      {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-sky-200" />}
+                      {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-sky-700" />}
                     </button>
                   )}
                 </div>
@@ -818,32 +835,47 @@ export const Header: React.FC<HeaderProps> = ({
                       onOpenUnitModal();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-3 p-3 text-left font-medium text-sm text-white/75 hover:bg-white/5 hover:text-white rounded-lg"
+                    className="flex items-center gap-3 p-3 text-left font-medium text-base text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] rounded-lg dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white"
                   >
-                    <Building2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                    <Building2 className="w-4 h-4 text-emerald-700 shrink-0 dark:text-emerald-300" />
                     Minha Unidade CISEB
                   </button>
                 )}
 
                 <button
                   onClick={handleOpenSupport}
-                  className="flex items-center gap-3 p-3 text-left font-medium text-sm text-white/75 hover:bg-white/5 hover:text-white rounded-lg"
+                  className="flex items-center gap-3 p-3 text-left font-medium text-base text-slate-600 hover:bg-slate-200/70 hover:text-[#005BAC] rounded-lg dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-white"
                 >
-                  <Headphones className="w-4 h-4 text-sky-300 shrink-0" />
+                  <Headphones className="w-4 h-4 text-sky-700 shrink-0 dark:text-sky-300" />
                   Suporte Técnico
                 </button>
 
                 {currentUser.role === 'monitoramento' && (
-                  <button
-                    onClick={() => {
-                      onOpenAccountsModal?.();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="flex items-center gap-3 p-3 text-left font-medium text-sm text-amber-200 hover:bg-white/5 rounded-lg"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />
-                    Administração CISEB
-                  </button>
+                  <>
+                    <button
+                      onClick={() => {
+                        onOpenAccountsModal?.();
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="flex items-center gap-3 p-3 text-left font-medium text-base text-amber-800 hover:bg-amber-100 rounded-lg dark:text-amber-200 dark:hover:bg-white/5"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0 dark:text-amber-300" />
+                      Administração CISEB
+                    </button>
+                    {onOpenPlannerFormConfig && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onOpenPlannerFormConfig();
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className="flex items-center gap-3 p-3 text-left font-medium text-base text-slate-700 hover:bg-sky-100 hover:text-[#005BAC] rounded-lg dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+                      >
+                        <FileText className="w-4 h-4 text-[#005BAC] dark:text-sky-300" />
+                        Configurar formulário
+                      </button>
+                    )}
+                  </>
                 )}
 
                 {onLogout && (
@@ -852,7 +884,7 @@ export const Header: React.FC<HeaderProps> = ({
                       onLogout();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-3 p-3 text-left font-medium text-sm text-red-300 hover:bg-white/5 rounded-lg mt-1"
+                    className="flex items-center gap-3 p-3 text-left font-medium text-base text-red-700 hover:bg-red-50 rounded-lg mt-1 dark:text-red-300 dark:hover:bg-white/5"
                   >
                     <LogOut className="w-4 h-4 shrink-0" />
                     Sair do Sistema

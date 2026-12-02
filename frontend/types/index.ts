@@ -172,6 +172,66 @@ export const TIPO_PROTOTIPO_OPTIONS = [
   'Outros',
 ] as const;
 
+export const PLANNER_FORM_FIELD_DEFINITIONS = [
+  { key: 'modalidade', title: 'Modalidade de atendimento' },
+  { key: 'temaImersao', title: 'Tema de imersão' },
+  { key: 'turmaParticipante', title: 'Turma / público participante' },
+  { key: 'bnccCompetencias', title: 'Competências BNCC Computação' },
+  { key: 'bnccEixosHabilidades', title: 'Eixos BNCC Computação' },
+  { key: 'odsAplicada', title: 'ODS aplicadas' },
+  { key: 'trilhaImersao', title: 'Trilhas de imersão' },
+  { key: 'tipoPrototipo', title: 'Tipo de produto / protótipo' },
+] as const;
+
+export type PlannerFormFieldKey =
+  (typeof PLANNER_FORM_FIELD_DEFINITIONS)[number]['key'];
+
+export interface PlannerFormFieldConfig {
+  label: string;
+  options: string[];
+}
+
+export interface PlannerFormConfig {
+  fields: Record<PlannerFormFieldKey, PlannerFormFieldConfig>;
+}
+
+export const DEFAULT_PLANNER_FORM_CONFIG: PlannerFormConfig = {
+  fields: {
+    modalidade: {
+      label: 'Modalidade de Atendimento',
+      options: [...MODALIDADES_OPTIONS],
+    },
+    temaImersao: {
+      label: 'Tema de Imersão',
+      options: [...TEMAS_IMERSAO_OPTIONS],
+    },
+    turmaParticipante: {
+      label: 'Turma / Público Participante',
+      options: [...TURMA_PARTICIPANTE_OPTIONS],
+    },
+    bnccCompetencias: {
+      label: 'Competências BNCC Computação',
+      options: [...BNCC_COMPETENCIAS_OPTIONS],
+    },
+    bnccEixosHabilidades: {
+      label: 'Eixos de Habilidade BNCC Computação',
+      options: [...BNCC_EIXOS_HABILIDADES_OPTIONS],
+    },
+    odsAplicada: {
+      label: 'ODS Aplicada',
+      options: [...ODS_OPTIONS],
+    },
+    trilhaImersao: {
+      label: 'Trilha das Imersões · Amazônia',
+      options: [...TRILHAS_IMERSAO_OPTIONS],
+    },
+    tipoPrototipo: {
+      label: 'Tipo de Produto / Protótipo',
+      options: [...TIPO_PROTOTIPO_OPTIONS],
+    },
+  },
+};
+
 /**
  * URL Oficial Externa da Assistente Pedagógica MAG (CISEB / SEDUC-PA)
  */

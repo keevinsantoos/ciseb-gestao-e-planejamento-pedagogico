@@ -2,57 +2,32 @@ import React, { useState, useEffect } from 'react';
 import {
   CisebSessionPlan,
   AuthUser,
-  MODALIDADES_OPTIONS,
-  TEMAS_IMERSAO_OPTIONS,
-  TURMA_PARTICIPANTE_OPTIONS,
-  BNCC_COMPETENCIAS_OPTIONS,
-  BNCC_EIXOS_HABILIDADES_OPTIONS,
-  ODS_OPTIONS,
-  TRILHAS_IMERSAO_OPTIONS,
-  TIPO_PROTOTIPO_OPTIONS,
+  PlannerFormConfig,
 } from '@/types';
 import {
-  Sparkles,
   Building2,
   UserCheck,
   BookMarked,
   Clock,
   Compass,
-  Lightbulb,
   Cpu,
-  CheckCircle2,
   Check,
-  ListChecks,
   Wrench,
   Bot,
-  Layers,
-  GraduationCap,
   ChevronRight,
   ChevronLeft,
   ArrowRight,
-  Globe2,
-  TreePine,
-  Lightbulb as IdeaIcon,
-  Hammer,
-  HeartHandshake,
   Save,
-  FileSpreadsheet,
   Printer,
-  ShieldCheck,
+  HelpCircle,
 } from 'lucide-react';
-import {
-  PopoverRoot,
-  PopoverTrigger,
-  PopoverContent,
-  PopoverHeader,
-  PopoverBody,
-  PopoverButton,
-} from '@/components/ui/popover';
 import { FormStepper, FormStepItem } from './FormStepper';
 
 interface SessionFormProps {
   plan: CisebSessionPlan;
+  formConfig: PlannerFormConfig;
   currentUser?: AuthUser | null;
+  formConfigError?: string | null;
   onChange: (updated: CisebSessionPlan) => void;
   onAiAutoFillSection: (sectionKey: string) => void;
   isAiLoading: boolean;
@@ -63,17 +38,18 @@ interface SessionFormProps {
 
 export const SessionForm: React.FC<SessionFormProps> = ({
   plan,
+  formConfig,
   currentUser,
+  formConfigError,
   onChange,
-  onAiAutoFillSection,
-  isAiLoading,
   onSave,
   onGenerateReport,
   onOpenAiDrawer,
 }) => {
   const [activeStep, setActiveStep] = useState<number>(1);
+  const [showQuickGuide, setShowQuickGuide] = useState<boolean>(false);
 
-  // Automatically sync unit and teacher name from logged in user if not filled
+  // Sincroniza unidade e formador a partir da sessão autenticada
   useEffect(() => {
     if (currentUser) {
       let shouldUpdate = false;
@@ -105,7 +81,7 @@ export const SessionForm: React.FC<SessionFormProps> = ({
     }
   }, [currentUser, plan.unidadeCiseb, plan.professorFormador]);
 
-  // Step Completion Trackers
+  // Indicadores de conclusão por etapa
   const isStep1Complete = Boolean(
     plan.modalidade &&
       (plan.unidadeCiseb || currentUser?.unidadeCiseb) &&
@@ -139,10 +115,8 @@ export const SessionForm: React.FC<SessionFormProps> = ({
       plan.expectativaAprendizagem?.trim()
   );
 
-  // Helper to check completion of Options 1, 2 and 3 for MAG AI mentorship context
   const areOptions123Ready = isStep1Complete && isStep2Complete && isStep3Complete;
 
-  // Calculate Overall Completion
   const calculateTotalProgress = () => {
     let score = 0;
     if (plan.modalidade) score += 1;
@@ -169,51 +143,49 @@ export const SessionForm: React.FC<SessionFormProps> = ({
 
   const completionPercentage = calculateTotalProgress();
 
-  // 5 Real Stages Definition
   const formSteps: FormStepItem[] = [
     {
       id: 1,
-      title: 'Identificação do Atendimento e Unidade',
+      title: 'Identificação do atendimento',
       shortTitle: 'Identificação',
-      description: 'Modalidade, Unidade CISEB e Formador Responsável',
+      description: 'Modalidade, Unidade CISEB e Formador',
       icon: Building2,
       isComplete: isStep1Complete,
     },
     {
       id: 2,
-      title: 'Planejamento do Suporte e Tema',
+      title: 'Planejamento e tema',
       shortTitle: 'Planejamento',
-      description: 'Tema de Imersão, Título do Suporte, Carga Horária e Turma',
+      description: 'Tema, Título, Carga Horária e Público',
       icon: BookMarked,
       isComplete: isStep2Complete,
     },
     {
       id: 3,
-      title: 'Alinhamento Pedagógico (BNCC e ODS)',
+      title: 'Alinhamento pedagógico',
       shortTitle: 'BNCC & ODS',
-      description: 'Competências, Eixos, ODS Aplicada e Trilha Amazônica',
+      description: 'Competências, Eixos, ODS e Trilha',
       icon: Cpu,
       isComplete: isStep3Complete,
     },
     {
       id: 4,
-      title: 'Design Thinking Framework',
-      shortTitle: 'Design Thinking',
-      description: 'Fases Metodológicas: Empatizar, Idear e Prototipar',
+      title: 'Metodologia Design Thinking',
+      shortTitle: 'Metodologia',
+      description: 'Empatia, Ideação e Prototipagem',
       icon: Compass,
       isComplete: isStep4Complete,
     },
     {
       id: 5,
-      title: 'Execução Técnica e Recursos',
+      title: 'Execução técnica e roteiro',
       shortTitle: 'Execução',
-      description: 'Tipo de Protótipo, Recursos, Roteiro e Aprendizagem',
+      description: 'Protótipo, Recursos e Aprendizagem',
       icon: Wrench,
       isComplete: isStep5Complete,
     },
   ];
 
-  // Helper to handle text/select changes
   const handleChange = (field: keyof CisebSessionPlan, value: any) => {
     onChange({
       ...plan,
@@ -222,7 +194,6 @@ export const SessionForm: React.FC<SessionFormProps> = ({
     });
   };
 
-  // Helper for multi-select array fields
   const handleToggleArrayItem = (
     field: 'bnccCompetencias' | 'bnccHabilidadesEixo' | 'odsAplicada',
     item: string
@@ -239,101 +210,93 @@ export const SessionForm: React.FC<SessionFormProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const stepSurfaceClass =
+    'relative flex-1 flex flex-col justify-between gap-6 overflow-hidden rounded-xl border border-slate-300 bg-slate-200/55 p-5 sm:p-6 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]';
+
+  const glassSubtleSurface =
+    'border-slate-300 bg-slate-300/40 backdrop-blur-xs dark:border-slate-800/90 dark:bg-slate-950/35';
+
   return (
-    <div className="mx-auto w-full max-w-none space-y-3 px-4 py-4 sm:space-y-4 sm:px-6 sm:py-5 lg:px-8">
-      {/* 1. Header Institucional CISEB - SEDUC Pará */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800 md:flex-row md:items-end">
-        <div className="max-w-4xl space-y-2">
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-            Plano de Trabalho Docente e Monitoramento Pedagógico
-          </h2>
-          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            Instrumento oficial de planejamento, registro e monitoramento pedagógico para acompanhamento das ações formativas, experimentação científica e desenvolvimento de projetos práticos alinhados à BNCC Computação, aos Objetivos de Desenvolvimento Sustentável (ODS) e às diretrizes curriculares da SEDUC/PA.
+    <div className="relative isolate flex-1 flex flex-col w-full max-w-none px-4 py-4 sm:px-6 sm:py-5 lg:px-8 gap-4 sm:gap-5 overflow-hidden">
+      {/* Iluminação Superior Sutil (Textura Quadrada Global vem do App.tsx) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(0,91,172,0.07),transparent)] dark:bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(56,189,248,0.07),transparent)]"
+      />
+
+      {/* 1. Cabeçalho Minimalista Fluido */}
+      {formConfigError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          Não foi possível carregar as configurações atualizadas do formulário. Os valores padrão estão sendo exibidos.
+        </div>
+      )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="space-y-0.5">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            Plano de Trabalho Docente
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            Planejamento e registro pedagógico alinhado à BNCC Computação, ODS e diretrizes SEDUC/PA.
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-          <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-          <div>
-            <span className="block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Status do Registro
-            </span>
-            <span className="text-sm font-medium">
-              Sessão Institucional Ativa
-            </span>
-          </div>
-        </div>
-      </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowQuickGuide((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+              showQuickGuide
+                ? 'border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white'
+                : 'border-slate-200/90 text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
+            }`}
+          >
+            <HelpCircle className="h-3.5 w-3.5" />
+            <span>Como preencher</span>
+          </button>
 
-      <div className="space-y-3">
-        <details open className="group border border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/40">
-          <summary className="flex cursor-pointer list-none items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100">
-            <ListChecks className="h-5 w-5 text-[#005BAC] dark:text-sky-400" />
-            <span>Passo a passo para preencher o plano</span>
-            <span className="ml-auto hidden text-sm font-medium text-slate-500 dark:text-slate-400 sm:inline">
-              5 etapas
-            </span>
-            <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" />
-          </summary>
-
-          <ol className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            <li className="border-l-2 border-[#005BAC] pl-3">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">1. Identificação</p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Escolha a modalidade e confira unidade e professor responsável.
-              </p>
-            </li>
-            <li className="border-l-2 border-[#005BAC] pl-3">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">2. Planejamento</p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Defina tema, título do suporte, carga horária e turma.
-              </p>
-            </li>
-            <li className="border-l-2 border-[#005BAC] pl-3">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">3. BNCC e ODS</p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Relacione competências, habilidades, objetivos e trilha.
-              </p>
-            </li>
-            <li className="border-l-2 border-[#005BAC] pl-3">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">4. Metodologia</p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Descreva as fases de empatia, ideação e prototipagem.
-              </p>
-            </li>
-            <li className="border-l-2 border-[#005BAC] pl-3">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">5. Execução</p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                Informe protótipo, recursos, roteiro e aprendizagem esperada.
-              </p>
-            </li>
-          </ol>
-        </details>
-
-        <aside className="flex flex-col gap-3 border border-slate-300 bg-white p-3 dark:border-slate-700 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <Bot className="mt-0.5 h-5 w-5 shrink-0 text-[#005BAC] dark:text-sky-400" />
-            <div>
-              <p className="text-base font-semibold text-slate-900 dark:text-slate-100">Precisa de ajuda?</p>
-              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                A MAG, nossa assistente de IA, pode orientar você durante o preenchimento.
-              </p>
-            </div>
-          </div>
           {onOpenAiDrawer && (
             <button
               type="button"
               onClick={onOpenAiDrawer}
-              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 border border-[#005BAC] px-4 py-2 text-sm font-semibold text-[#005BAC] transition-colors hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] dark:border-sky-400 dark:text-sky-300 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#005BAC]/30 px-3 py-2 text-sm font-semibold text-[#005BAC] transition-colors hover:bg-[#005BAC]/5 dark:border-sky-400/30 dark:text-sky-300 dark:hover:bg-sky-400/10 cursor-pointer"
             >
-              Conversar com a MAG
-              <ChevronRight className="h-4 w-4" />
+              <Bot className="h-3.5 w-3.5" />
+              <span>Mentoria MAG</span>
+              <ChevronRight className="h-3.5 w-3.5 opacity-70" />
             </button>
           )}
-        </aside>
+        </div>
       </div>
 
-      {/* 2. Stepper Principal de 5 Etapas (Sticky & Interativo) */}
+      {/* Guia rápido sob demanda */}
+      {showQuickGuide && (
+        <div className="rounded-xl border border-slate-300 bg-slate-200/55 p-4 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
+          <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 text-sm">
+            {[
+              { step: '01', name: 'Identificação', desc: 'Escolha a modalidade e confirme unidade e formador.' },
+              { step: '02', name: 'Planejamento', desc: 'Defina tema de imersão, título, carga horária e público.' },
+              { step: '03', name: 'BNCC & ODS', desc: 'Vincule competências, eixos, ODS e trilha amazônica.' },
+              { step: '04', name: 'Metodologia', desc: 'Estruture as etapas de empatia, ideação e protótipo.' },
+              { step: '05', name: 'Execução', desc: 'Registre tipo de produto, recursos, roteiro e metas.' },
+            ].map((item) => (
+              <li key={item.step} className="space-y-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-xs font-semibold text-[#005BAC] dark:text-sky-400">
+                    {item.step}
+                  </span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">{item.name}</span>
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">{item.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {/* 2. Barra Segmentada de Etapas */}
       <FormStepper
         currentStep={activeStep}
         onSelectStep={handleSelectStep}
@@ -346,105 +309,111 @@ export const SessionForm: React.FC<SessionFormProps> = ({
       {/* ========================================================================= */}
       <section
         id="secao-1-identificacao"
-        hidden={activeStep !== 1}
-        className="border-b border-slate-200 py-4 dark:border-slate-800 sm:py-5"
+        className={activeStep === 1 ? stepSurfaceClass : 'hidden'}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
-          <div className="flex items-center gap-2.5 min-h-[44px]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-blue-100 bg-blue-50 text-sm font-bold text-[#005BAC] dark:border-blue-900/50 dark:bg-blue-950/60 dark:text-sky-400">
-              1
-            </div>
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">
-                Identificação do atendimento e unidade
+        <div className="space-y-6">
+          {/* Cabeçalho da Etapa */}
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold uppercase tracking-widest text-[#005BAC] dark:text-sky-400">
+                  Etapa 01
+                </span>
+                {isStep1Complete && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                    <Check className="h-3 w-3 stroke-[2.5]" /> Preenchida
+                  </span>
+                )}
+              </div>
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                Identificação do atendimento
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Defina o formato de atendimento e confirme a unidade vinculada
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+                Escolha a modalidade da ação e confira os dados institucionais vinculados à sua conta.
               </p>
             </div>
           </div>
-          {isStep1Complete && (
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-              <Check className="w-3 h-3 stroke-[3]" /> Concluída
-            </span>
-          )}
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* 1. Modalidade de Atendimento */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-              <span>1. Modalidade de Atendimento *</span>
-            </label>
-            <PopoverRoot>
-              <PopoverTrigger className="rounded-md p-2.5 min-h-[44px] text-base bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#005BAC]">
-                <Layers className="w-3.5 h-3.5 text-[#005BAC] dark:text-sky-400 shrink-0" />
-                <span className="truncate">{plan.modalidade || 'Selecione a modalidade...'}</span>
-              </PopoverTrigger>
-              <PopoverContent className="w-full">
-                <PopoverHeader>Modalidade de Atendimento</PopoverHeader>
-                <PopoverBody>
-                  {MODALIDADES_OPTIONS.map((m) => (
-                    <PopoverButton
-                      key={m}
-                      isSelected={plan.modalidade === m}
-                      onClick={() => handleChange('modalidade', m)}
+          {/* 1. Modalidade de Atendimento (6 opções em grade responsiva total) */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                {formConfig.fields.modalidade.label}
+              </label>
+              <span className="text-xs text-slate-500 dark:text-slate-500">Obrigatório</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5">
+              {formConfig.fields.modalidade.options.map((mod) => {
+                const isSelected = plan.modalidade === mod;
+                return (
+                  <button
+                    key={mod}
+                    type="button"
+                    onClick={() => handleChange('modalidade', mod)}
+                    className={`flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-3 text-left text-base transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-[#005BAC] bg-[#005BAC] font-semibold text-white shadow-xs'
+                        : 'border-slate-300 bg-slate-300/40 backdrop-blur-xs font-medium text-slate-800 hover:border-slate-400 hover:bg-slate-200/70 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className="truncate">{mod}</span>
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        isSelected
+                          ? 'border-white/40 bg-white/20 text-white'
+                          : 'border-slate-300 dark:border-slate-600'
+                      }`}
                     >
-                      <Layers className="w-3.5 h-3.5 text-[#005BAC] dark:text-sky-400 shrink-0" />
-                      <span className="truncate">{m}</span>
-                    </PopoverButton>
-                  ))}
-                </PopoverBody>
-              </PopoverContent>
-            </PopoverRoot>
-          </div>
-
-          {/* 2. Unidade CISEB - Vinculada ao Login */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-              <span>2. Unidade CISEB *</span>
-              <span className="text-sm text-slate-500 font-normal dark:text-slate-400">Vinculada</span>
-            </label>
-            <div className="relative flex items-center">
-              <input
-                type="text"
-                readOnly
-                value={plan.unidadeCiseb || currentUser?.unidadeCiseb || 'Unidade CISEB'}
-                className="w-full p-2.5 min-h-[44px] pl-8 pr-3 bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-md text-base font-medium text-slate-800 dark:text-slate-200 select-none cursor-default focus:outline-none"
-                title="Unidade vinculada automaticamente à sua conta de acesso"
-              />
-              <Building2 className="w-3.5 h-3.5 text-[#005BAC] dark:text-sky-400 absolute left-2.5 top-3" />
+                      {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* 3. Professor(a) Formador(a) - Vinculado ao Login */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-              <span>3. Professor(a) Formador(a) *</span>
-              <span className="text-sm text-slate-500 font-normal dark:text-slate-400">Autenticado</span>
+          {/* 2 & 3. Dados Vinculados ao Login */}
+          <div className="space-y-2.5">
+            <label className="text-sm font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 block">
+              Vínculo Institucional Autenticado
             </label>
-            <div className="relative flex items-center">
-              <input
-                type="text"
-                readOnly
-                value={plan.professorFormador || currentUser?.nome || 'Professor(a) Formador(a)'}
-                className="w-full p-2.5 min-h-[44px] pl-8 pr-3 bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-md text-base font-medium text-slate-800 dark:text-slate-200 select-none cursor-default focus:outline-none"
-                title="Formador(a) autenticado(a) na sessão ativa"
-              />
-              <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 absolute left-2.5 top-3" />
+            <div className={`grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 dark:divide-slate-800 rounded-xl border overflow-hidden ${glassSubtleSurface}`}>
+              <div className="p-4 flex items-start gap-3">
+                <Building2 className="w-4 h-4 text-[#005BAC] dark:text-sky-400 mt-0.5 shrink-0" />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-500">
+                    Unidade CISEB
+                  </span>
+                  <p className="text-base font-medium text-slate-900 dark:text-slate-100 truncate">
+                    {plan.unidadeCiseb || currentUser?.unidadeCiseb || 'Unidade CISEB'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 flex items-start gap-3">
+                <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-500">
+                    Professor(a) Formador(a)
+                  </span>
+                  <p className="text-base font-medium text-slate-900 dark:text-slate-100 truncate">
+                    {plan.professorFormador || currentUser?.nome || 'Professor(a) Formador(a)'}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Step Progression Button */}
-        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        {/* Navegação Inferior ancorada na base da tela */}
+        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex justify-end">
           <button
             type="button"
             onClick={() => handleSelectStep(2)}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-[#005BAC] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#004e96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:px-5"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#005BAC] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#004e96] cursor-pointer"
           >
             <span>Continuar</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
@@ -454,136 +423,144 @@ export const SessionForm: React.FC<SessionFormProps> = ({
       {/* ========================================================================= */}
       <section
         id="secao-2-tema"
-        hidden={activeStep !== 2}
-        className="border-b border-slate-200 py-4 dark:border-slate-800 sm:py-5"
+        className={activeStep === 2 ? stepSurfaceClass : 'hidden'}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
-          <div className="flex items-center gap-2.5 min-h-[44px]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-blue-100 bg-blue-50 text-sm font-bold text-[#005BAC] dark:border-blue-900/50 dark:bg-blue-950/60 dark:text-sky-400">
-              2
-            </div>
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">
-                Planejamento do suporte e tema
+        <div className="space-y-6">
+          {/* Cabeçalho da Etapa */}
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-[#005BAC] dark:text-sky-400">
+                  Etapa 02
+                </span>
+                {isStep2Complete && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <Check className="h-3 w-3 stroke-[2.5]" /> Preenchida
+                  </span>
+                )}
+              </div>
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                Planejamento e tema
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Estruture a temática central, carga horária e o público participante
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Defina o eixo temático da imersão, o título do suporte, a duração e o perfil da turma.
               </p>
             </div>
           </div>
-          {isStep2Complete && (
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-              <Check className="w-3 h-3 stroke-[3]" /> Concluída
-            </span>
-          )}
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* 4. Tema de Imersão */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-              4. Tema de Imersão *
-            </label>
-            <PopoverRoot>
-              <PopoverTrigger className="rounded-md p-2.5 min-h-[44px] text-base bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#005BAC]">
-                <BookMarked className="w-3.5 h-3.5 text-[#005BAC] dark:text-sky-400 shrink-0" />
-                <span className="truncate">{plan.temaImersao || 'Selecione tema...'}</span>
-              </PopoverTrigger>
-              <PopoverContent className="w-full">
-                <PopoverHeader>Temas de Imersão</PopoverHeader>
-                <PopoverBody>
-                  {TEMAS_IMERSAO_OPTIONS.map((t) => (
-                    <PopoverButton
-                      key={t}
-                      isSelected={plan.temaImersao === t}
-                      onClick={() => handleChange('temaImersao', t)}
+          {/* Tema de Imersão adaptável à largura da tela */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {formConfig.fields.temaImersao.label}
+              </label>
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">Seleção única</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2">
+              {formConfig.fields.temaImersao.options.map((tema) => {
+                const isSelected = plan.temaImersao === tema;
+                return (
+                  <button
+                    key={tema}
+                    type="button"
+                    onClick={() => handleChange('temaImersao', tema)}
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-[#005BAC] bg-[#005BAC] text-white shadow-xs'
+                        : 'border-slate-200/80 bg-white/45 backdrop-blur-xs text-slate-700 hover:border-slate-300 hover:bg-white/75 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className="leading-snug">{tema}</span>
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        isSelected
+                          ? 'border-white/40 bg-white/20 text-white'
+                          : 'border-slate-300 dark:border-slate-600'
+                      }`}
                     >
-                      <BookMarked className="w-3.5 h-3.5 text-[#005BAC] dark:text-sky-400 shrink-0" />
-                      <span className="truncate">{t}</span>
-                    </PopoverButton>
-                  ))}
-                </PopoverBody>
-              </PopoverContent>
-            </PopoverRoot>
-          </div>
-
-          {/* 5. Título do Suporte de Prototipagem */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-              5. Título do Suporte *
-            </label>
-            <input
-              type="text"
-              placeholder="Ex: Irrigação com Arduino..."
-              value={plan.tituloSuporte}
-              onChange={(e) => handleChange('tituloSuporte', e.target.value)}
-              className="w-full p-2.5 min-h-[44px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md text-base font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005BAC] focus:border-[#005BAC] transition-all"
-            />
-          </div>
-
-          {/* Carga Horária / Aulas */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-              Carga Horária / Aulas *
-            </label>
-            <div className="relative flex items-center">
-              <input
-                type="text"
-                placeholder="Ex: 04 Horas-Aula..."
-                value={plan.cargaHorariaAulas}
-                onChange={(e) => handleChange('cargaHorariaAulas', e.target.value)}
-                className="w-full p-2.5 min-h-[44px] pl-8 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md text-base font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005BAC] focus:border-[#005BAC] transition-all"
-              />
-              <Clock className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-3" />
+                      {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Turma Participante */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-              Turma / Público *
-            </label>
-            <PopoverRoot>
-              <PopoverTrigger className="rounded-md p-2.5 min-h-[44px] text-base bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-[#005BAC]">
-                <GraduationCap className="w-3.5 h-3.5 text-[#005BAC] dark:text-sky-400 shrink-0" />
-                <span className="truncate">{plan.turmaParticipante || 'Selecione turma...'}</span>
-              </PopoverTrigger>
-              <PopoverContent className="w-full">
-                <PopoverHeader>Público / Turma Participante</PopoverHeader>
-                <PopoverBody>
-                  {TURMA_PARTICIPANTE_OPTIONS.map((tp) => (
-                    <PopoverButton
+          {/* Linha Única Fluida no Desktop: Título + Carga Horária + Turma */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
+            <div className="lg:col-span-5 space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                Título do Suporte
+              </label>
+              <input
+                type="text"
+                placeholder="Ex: Sistema de irrigação automatizada com sensores de umidade"
+                value={plan.tituloSuporte}
+                onChange={(e) => handleChange('tituloSuporte', e.target.value)}
+                className="w-full rounded-lg border border-slate-200/80 bg-white/45 backdrop-blur-xs px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-100 dark:focus:bg-slate-900/70"
+              />
+            </div>
+
+            <div className="lg:col-span-3 space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                Carga Horária / Aulas
+              </label>
+              <div className="relative flex items-center">
+                <Clock className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Ex: 4 aulas (4h)"
+                  value={plan.cargaHorariaAulas}
+                  onChange={(e) => handleChange('cargaHorariaAulas', e.target.value)}
+                  className="w-full rounded-lg border border-slate-200/80 bg-white/45 backdrop-blur-xs pl-9 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-100 dark:focus:bg-slate-900/70"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                {formConfig.fields.turmaParticipante.label}
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {formConfig.fields.turmaParticipante.options.map((tp) => {
+                  const isSelected = plan.turmaParticipante === tp;
+                  return (
+                    <button
                       key={tp}
-                      isSelected={plan.turmaParticipante === tp}
+                      type="button"
                       onClick={() => handleChange('turmaParticipante', tp)}
+                      className={`flex items-center justify-center rounded-lg border px-2.5 py-2.5 text-xs sm:text-sm transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-[#005BAC] bg-[#005BAC] font-semibold text-white shadow-xs'
+                          : 'border-slate-200/80 bg-white/45 backdrop-blur-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-white/75 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
+                      }`}
                     >
-                      <GraduationCap className="w-3.5 h-3.5 text-[#005BAC] dark:text-sky-400 shrink-0" />
                       <span className="truncate">{tp}</span>
-                    </PopoverButton>
-                  ))}
-                </PopoverBody>
-              </PopoverContent>
-            </PopoverRoot>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Step Progression Buttons */}
-        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        {/* Navegação Inferior */}
+        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
           <button
             type="button"
             onClick={() => handleSelectStep(1)}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white cursor-pointer"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
+            <ChevronLeft className="w-4 h-4" />
             <span>Voltar</span>
           </button>
           <button
             type="button"
             onClick={() => handleSelectStep(3)}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-[#005BAC] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#004e96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:px-5"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#005BAC] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#004e96] cursor-pointer"
           >
             <span>Continuar</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
@@ -593,143 +570,175 @@ export const SessionForm: React.FC<SessionFormProps> = ({
       {/* ========================================================================= */}
       <section
         id="secao-3-bncc"
-        hidden={activeStep !== 3}
-        className="border-b border-slate-200 py-4 dark:border-slate-800 sm:py-5"
+        className={activeStep === 3 ? stepSurfaceClass : 'hidden'}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
-          <div className="flex items-center gap-2.5 min-h-[44px]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-blue-100 bg-blue-50 text-sm font-bold text-[#005BAC] dark:border-blue-900/50 dark:bg-blue-950/60 dark:text-sky-400">
-              3
-            </div>
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">
-                Alinhamento pedagógico (BNCC & ODS)
+        <div className="space-y-5">
+          {/* Cabeçalho da Etapa */}
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-[#005BAC] dark:text-sky-400">
+                  Etapa 03
+                </span>
+                {isStep3Complete && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <Check className="h-3 w-3 stroke-[2.5]" /> Preenchida
+                  </span>
+                )}
+              </div>
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                Alinhamento pedagógico
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Vincule competências computacionais, eixos formativos e objetivos sustentáveis
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Selecione as competências da BNCC Computação, objetivos sustentáveis e a trilha temática.
               </p>
             </div>
           </div>
-          {isStep3Complete && (
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-              <Check className="w-3 h-3 stroke-[3]" /> Concluída
-            </span>
-          )}
-        </div>
 
-        <div className="space-y-5">
-          {/* BNCC Computação - Competências */}
-          <div>
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block mb-2">
-              Competências BNCC Computação
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 min-h-[44px]">
-              {BNCC_COMPETENCIAS_OPTIONS.map((comp) => {
+          {/* Competências BNCC (5 colunas proporcionais à tela) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {formConfig.fields.bnccCompetencias.label}
+              </label>
+              {(plan.bnccCompetencias?.length || 0) > 0 && (
+                <span className="text-xs font-medium text-[#005BAC] dark:text-sky-400">
+                  {plan.bnccCompetencias.length} selecionada{plan.bnccCompetencias.length > 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              {formConfig.fields.bnccCompetencias.options.map((comp) => {
                 const isSelected = (plan.bnccCompetencias || []).includes(comp);
                 return (
                   <button
                     key={comp}
                     type="button"
                     onClick={() => handleToggleArrayItem('bnccCompetencias', comp)}
-                    className={`p-3 rounded-md border text-base font-medium text-left transition-all flex items-start gap-2.5 min-h-[44px] cursor-pointer ${
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#005BAC] text-white border-[#005BAC] shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                        ? 'border-[#005BAC] bg-[#005BAC] text-white shadow-xs'
+                        : 'border-slate-200/80 bg-white/45 backdrop-blur-xs text-slate-700 hover:border-slate-300 hover:bg-white/75 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
                     }`}
                   >
-                    <div
-                      className={`w-4 h-4 rounded-sm border mt-0.5 shrink-0 flex items-center justify-center transition-colors ${
+                    <span className="leading-snug">{comp}</span>
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         isSelected
-                          ? 'bg-white text-[#005BAC] border-white'
-                          : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
+                          ? 'border-white/40 bg-white/20 text-white'
+                          : 'border-slate-300 dark:border-slate-600'
                       }`}
                     >
-                      {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                    </div>
-                    <span className="leading-snug">{comp}</span>
+                      {isSelected && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                    </span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* BNCC Computação - Eixos / Habilidades */}
-          <div>
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block mb-2">
-              Eixo de Habilidade BNCC Computação
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 min-h-[44px]">
-              {BNCC_EIXOS_HABILIDADES_OPTIONS.map((eixo) => {
+          {/* Eixos de Habilidade BNCC (3 colunas proporcionais à tela) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {formConfig.fields.bnccEixosHabilidades.label}
+              </label>
+              {(plan.bnccHabilidadesEixo?.length || 0) > 0 && (
+                <span className="text-xs font-medium text-[#005BAC] dark:text-sky-400">
+                  {plan.bnccHabilidadesEixo.length} selecionado{plan.bnccHabilidadesEixo.length > 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {formConfig.fields.bnccEixosHabilidades.options.map((eixo) => {
                 const isSelected = (plan.bnccHabilidadesEixo || []).includes(eixo);
                 return (
                   <button
                     key={eixo}
                     type="button"
                     onClick={() => handleToggleArrayItem('bnccHabilidadesEixo', eixo)}
-                    className={`p-3 rounded-md border text-base font-medium text-left transition-all flex items-start gap-2.5 min-h-[44px] cursor-pointer ${
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#004e96] text-white border-[#004e96] shadow-xs font-semibold'
-                        : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                        ? 'border-[#005BAC] bg-[#005BAC] text-white shadow-xs'
+                        : 'border-slate-200/80 bg-white/45 backdrop-blur-xs text-slate-700 hover:border-slate-300 hover:bg-white/75 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
                     }`}
                   >
-                    <div
-                      className={`w-4 h-4 rounded-sm border mt-0.5 shrink-0 flex items-center justify-center transition-colors ${
+                    <span className="leading-snug">{eixo}</span>
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         isSelected
-                          ? 'bg-white text-[#004e96] border-white'
-                          : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
+                          ? 'border-white/40 bg-white/20 text-white'
+                          : 'border-slate-300 dark:border-slate-600'
                       }`}
                     >
-                      {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                    </div>
-                    <span className="leading-snug">{eixo}</span>
+                      {isSelected && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                    </span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* ODS e Trilha */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          {/* Listas Minimalistas Agrupadas (ODS & Trilha — 2 Colunas Iguais de 5 Linhas) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* ODS Aplicada */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-                ODS Aplicada (Objetivos de Desenvolvimento Sustentável)
-              </label>
-              <div className="space-y-2">
-                {ODS_OPTIONS.map((ods) => {
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {formConfig.fields.odsAplicada.label}
+                </label>
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                  Múltipla escolha
+                </span>
+              </div>
+              <div className={`divide-y divide-slate-200/70 dark:divide-slate-800 rounded-xl border overflow-hidden ${glassSubtleSurface}`}>
+                {formConfig.fields.odsAplicada.options.map((ods) => {
                   const isSelected = (plan.odsAplicada || []).includes(ods);
-                  const isEnvironmental = ods.includes('11') || ods.includes('12') || ods.includes('13');
-                  const isSocial = ods.includes('04');
+                  const [odsCode, ...odsTitleParts] = ods.split(' - ');
+                  const odsTitle = odsTitleParts.join(' - ') || ods;
+                  const dotColor =
+                    ods.includes('11') || ods.includes('12') || ods.includes('13')
+                      ? 'bg-emerald-500'
+                      : ods.includes('04')
+                      ? 'bg-sky-500'
+                      : 'bg-amber-500';
 
                   return (
                     <button
                       key={ods}
                       type="button"
                       onClick={() => handleToggleArrayItem('odsAplicada', ods)}
-                      className={`w-full p-2.5 min-h-[44px] rounded-md border text-base font-medium text-left transition-all flex items-center gap-2.5 min-h-[44px] cursor-pointer ${
+                      className={`w-full px-3.5 py-2.5 text-left transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                         isSelected
-                          ? isEnvironmental
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                            : isSocial
-                            ? 'bg-[#005BAC] text-white border-[#005BAC] shadow-xs'
-                            : 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                          : isEnvironmental
-                          ? 'bg-emerald-50/60 dark:bg-emerald-950/20 text-slate-800 dark:text-slate-200 border-emerald-200/70 dark:border-emerald-800/40 hover:bg-emerald-100/60'
-                          : isSocial
-                          ? 'bg-sky-50/60 dark:bg-sky-950/20 text-slate-800 dark:text-slate-200 border-sky-200/70 dark:border-sky-800/40 hover:bg-sky-100/60'
-                          : 'bg-amber-50/60 dark:bg-amber-950/20 text-slate-800 dark:text-slate-200 border-amber-200/70 dark:border-amber-800/40 hover:bg-amber-100/60'
+                          ? 'bg-[#005BAC]/[0.07] dark:bg-sky-400/[0.09]'
+                          : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
                       }`}
                     >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
+                        <span className="text-xs font-semibold tracking-wide text-slate-400 dark:text-slate-500 shrink-0">
+                          {odsCode}
+                        </span>
+                        <span
+                          className={`text-sm truncate ${
+                            isSelected
+                              ? 'font-semibold text-slate-900 dark:text-white'
+                              : 'font-normal text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {odsTitle}
+                        </span>
+                      </div>
+
                       <div
-                        className={`w-4 h-4 rounded-sm border shrink-0 flex items-center justify-center transition-colors ${
+                        className={`h-4 w-4 rounded border shrink-0 flex items-center justify-center transition-all ${
                           isSelected
-                            ? 'bg-white text-slate-900 border-white'
-                            : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
+                            ? 'bg-[#005BAC] border-[#005BAC] text-white'
+                            : 'border-slate-300 dark:border-slate-600'
                         }`}
                       >
-                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                        {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
                       </div>
-                      <span className="leading-snug">{ods}</span>
                     </button>
                   );
                 })}
@@ -738,33 +747,49 @@ export const SessionForm: React.FC<SessionFormProps> = ({
 
             {/* Trilha das Imersões (Contexto Amazônia) */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-                Trilha das Imersões (Contexto Amazônia)
-              </label>
-              <div className="space-y-2">
-                {TRILHAS_IMERSAO_OPTIONS.map((trilha) => {
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {formConfig.fields.trilhaImersao.label}
+                </label>
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                  Seleção única
+                </span>
+              </div>
+              <div className={`divide-y divide-slate-200/70 dark:divide-slate-800 rounded-xl border overflow-hidden ${glassSubtleSurface}`}>
+                {formConfig.fields.trilhaImersao.options.map((trilha) => {
                   const isSelected = plan.trilhaImersao === trilha;
                   return (
                     <button
                       key={trilha}
                       type="button"
-                      onClick={() => handleChange('trilhaImersao', trilha)}
-                      className={`w-full p-2.5 min-h-[44px] rounded-md border text-base font-medium text-left transition-all flex items-center gap-2.5 min-h-[44px] cursor-pointer ${
+                      onClick={() =>
+                        handleChange('trilhaImersao', isSelected ? '' : trilha)
+                      }
+                      className={`w-full px-3.5 py-2.5 text-left transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                         isSelected
-                          ? 'bg-[#005BAC] text-white border-[#005BAC] font-semibold shadow-xs'
-                          : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                          ? 'bg-[#005BAC]/[0.07] dark:bg-sky-400/[0.09]'
+                          : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
                       }`}
                     >
-                      <div
-                        className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center transition-colors ${
+                      <span
+                        className={`text-sm truncate ${
                           isSelected
-                            ? 'bg-emerald-400 border-emerald-400'
-                            : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
+                            ? 'font-semibold text-slate-900 dark:text-white'
+                            : 'font-normal text-slate-700 dark:text-slate-300'
                         }`}
                       >
-                        {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        {trilha}
+                      </span>
+
+                      <div
+                        className={`h-4 w-4 rounded-full border shrink-0 flex items-center justify-center transition-all ${
+                          isSelected
+                            ? 'border-[#005BAC] bg-[#005BAC]'
+                            : 'border-slate-300 dark:border-slate-600'
+                        }`}
+                      >
+                        {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
                       </div>
-                      <span className="leading-snug">{trilha}</span>
                     </button>
                   );
                 })}
@@ -773,334 +798,277 @@ export const SessionForm: React.FC<SessionFormProps> = ({
           </div>
         </div>
 
-        {/* Step Progression Buttons */}
-        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        {/* Navegação Inferior */}
+        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
           <button
             type="button"
             onClick={() => handleSelectStep(2)}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white cursor-pointer"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
+            <ChevronLeft className="w-4 h-4" />
             <span>Voltar</span>
           </button>
           <button
             type="button"
             onClick={() => handleSelectStep(4)}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md bg-[#005BAC] px-3 py-2.5 text-sm font-semibold leading-tight text-center text-white shadow-sm transition-colors hover:bg-[#004e96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:flex-none sm:px-5"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#005BAC] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#004e96] cursor-pointer"
           >
             <span>Continuar</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
 
       {/* ========================================================================= */}
-      {/* ETAPA 4: Design Thinking Framework (Metodologia) */}
+      {/* ETAPA 4: Metodologia (Design Thinking) */}
       {/* ========================================================================= */}
       <section
         id="secao-4-metodologia"
-        hidden={activeStep !== 4}
-        className="border-b border-slate-200 py-4 dark:border-slate-800 sm:py-5"
+        className={activeStep === 4 ? stepSurfaceClass : 'hidden'}
       >
-        <div className="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 gap-2">
-          <div className="flex items-center gap-2.5 min-h-[44px]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-blue-100 bg-blue-50 text-sm font-bold text-[#005BAC] dark:border-blue-900/50 dark:bg-blue-950/60 dark:text-sky-400">
-              4
-            </div>
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">
-                Design Thinking Framework
+        <div className="flex-1 flex flex-col gap-5">
+          {/* Cabeçalho da Etapa */}
+          <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-[#005BAC] dark:text-sky-400">
+                  Etapa 04
+                </span>
+                {isStep4Complete && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <Check className="h-3 w-3 stroke-[2.5]" /> Preenchida
+                  </span>
+                )}
+              </div>
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                Metodologia Design Thinking
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Subetapas pedagógicas: Empatizar, Idear e Prototipar
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Descreva de forma objetiva cada etapa da condução metodológica com a turma.
               </p>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2">
-            {isStep4Complete && (
-              <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                <Check className="w-3 h-3 stroke-[3]" /> Concluída
-              </span>
+            {onOpenAiDrawer && (
+              <button
+                type="button"
+                onClick={onOpenAiDrawer}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-[#005BAC]/40 hover:text-[#005BAC] dark:border-slate-800 dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:text-sky-300 transition-colors cursor-pointer"
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    areOptions123Ready ? 'bg-emerald-500' : 'bg-amber-400'
+                  }`}
+                />
+                <span>{areOptions123Ready ? 'Pedir alternativas à MAG' : 'Abrir apoio da MAG'}</span>
+              </button>
             )}
           </div>
-        </div>
 
-        {/* Dynamic Context Banner for Options 1, 2 and 3 */}
-        {areOptions123Ready ? (
-          <div className="mb-4 border-l-2 border-emerald-500 py-2 pl-3">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="flex items-center gap-1 text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-400">
-                  <CheckCircle2 className="w-3 h-3" /> Opções 1, 2 e 3 Carregadas
-                </span>
-                <span className="text-sm font-semibold text-[#005BAC] dark:text-sky-300">
-                  Pronto para construir as Fases com alternativas da MAG
-                </span>
+          {/* 3 Fases expandindo conforme a tela */}
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="flex flex-col space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <span className="h-2 w-2 rounded-full bg-rose-500" />
+                  <span>Fase 1 · Empatia</span>
+                </label>
+                <span className="font-mono text-[11px] text-slate-400">4.1</span>
               </div>
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                A MAG utilizará como âncora a <strong>{plan.unidadeCiseb || 'Unidade CISEB'}</strong>, o tema <strong>{plan.temaImersao || plan.tituloSuporte || 'definido'}</strong> ({plan.turmaParticipante || 'Turma'}), articulando com <strong>{plan.odsAplicada?.[0] || 'ODS'}</strong> e <strong>{plan.bnccHabilidadesEixo?.[0] || 'BNCC'}</strong> para sugerir caminhos e alternativas pedagógicas.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="mb-4 space-y-1.5 border-l-2 border-amber-400 py-2 pl-3 text-sm text-amber-900 dark:text-amber-200">
-            <div className="flex items-center gap-1.5 font-bold text-amber-950 dark:text-amber-200">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              <span>Preencha as Opções 1, 2 e 3 para a MAG orientar e apresentar alternativas</span>
-            </div>
-            <p className="text-sm text-amber-800 dark:text-amber-300 leading-relaxed">
-              Para que a MAG sugira alternativas personalizadas para a Fase 1 (Empatia), Fase 2 (Ideação) e Fase 3 (Prototipagem), preencha:
-            </p>
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              <span
-                className={`text-sm font-medium ${
-                  isStep1Complete
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-amber-800 dark:text-amber-300'
-                }`}
-              >
-                {isStep1Complete ? '✓' : '○'} 1. Identificação / Unidade
-              </span>
-              <span
-                className={`text-sm font-medium ${
-                  isStep2Complete
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-amber-800 dark:text-amber-300'
-                }`}
-              >
-                {isStep2Complete ? '✓' : '○'} 2. Planejamento / Tema
-              </span>
-              <span
-                className={`text-sm font-medium ${
-                  isStep3Complete
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-amber-800 dark:text-amber-300'
-                }`}
-              >
-                {isStep3Complete ? '✓' : '○'} 3. Alinhamento BNCC & ODS
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* 3 Subetapas: Empatizar, Idear, Prototipar */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          {/* Subetapa 1: Empatizar */}
-          <div className="flex flex-col border-t border-slate-200 py-3 transition-colors dark:border-slate-700">
-            <div className="flex items-center justify-between border-b border-slate-100 px-1 py-2 dark:border-slate-800">
-              <div className="flex items-center gap-1.5">
-                <HeartHandshake className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  Fase 1: Empatia
-                </span>
-              </div>
-              <span className="text-sm text-slate-500 font-medium dark:text-slate-400">Subetapa 4.1</span>
-            </div>
-            <div className="p-3 space-y-1.5 flex-1 flex flex-col">
               <textarea
-                rows={5}
-                placeholder="Levantamento de dados, contextualização do problema e investigação de dores da comunidade..."
+                rows={6}
+                placeholder="Diagnóstico local, investigação do problema e escuta da realidade escolar..."
                 value={plan.fase1Empatia}
                 onChange={(e) => handleChange('fase1Empatia', e.target.value)}
-                className="min-h-[150px] w-full resize-y rounded-md border border-slate-200 bg-slate-50 p-3 text-base leading-relaxed text-slate-800 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100"
+                className="min-h-[180px] w-full flex-1 resize-y rounded-xl border border-slate-200/80 bg-white/45 backdrop-blur-xs p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-100 dark:focus:bg-slate-900/70"
               />
             </div>
-          </div>
 
-          {/* Subetapa 2: Ideação */}
-          <div className="flex flex-col border-t border-slate-200 py-3 transition-colors dark:border-slate-700">
-            <div className="flex items-center justify-between border-b border-slate-100 px-1 py-2 dark:border-slate-800">
-              <div className="flex items-center gap-1.5">
-                <IdeaIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  Fase 2: Ideação
-                </span>
+            <div className="flex flex-col space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  <span>Fase 2 · Ideação</span>
+                </label>
+                <span className="font-mono text-[11px] text-slate-400">4.2</span>
               </div>
-              <span className="text-sm text-slate-500 font-medium dark:text-slate-400">Subetapa 4.2</span>
-            </div>
-            <div className="p-3 space-y-1.5 flex-1 flex flex-col">
               <textarea
-                rows={5}
-                placeholder="Brainstorming, definição de componentes, seleção de soluções e refinamento de hipóteses..."
+                rows={6}
+                placeholder="Tempestade de ideias, seleção de hipóteses, lógica e desenho conceitual..."
                 value={plan.fase2TempestadeIdeias}
                 onChange={(e) => handleChange('fase2TempestadeIdeias', e.target.value)}
-                className="min-h-[150px] w-full resize-y rounded-md border border-slate-200 bg-slate-50 p-3 text-base leading-relaxed text-slate-800 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100"
+                className="min-h-[180px] w-full flex-1 resize-y rounded-xl border border-slate-200/80 bg-white/45 backdrop-blur-xs p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-100 dark:focus:bg-slate-900/70"
               />
             </div>
-          </div>
 
-          {/* Subetapa 3: Prototipagem */}
-          <div className="flex flex-col border-t border-slate-200 py-3 transition-colors dark:border-slate-700">
-            <div className="flex items-center justify-between border-b border-slate-100 px-1 py-2 dark:border-slate-800">
-              <div className="flex items-center gap-1.5">
-                <Hammer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  Fase 3: Protótipo
-                </span>
+            <div className="flex flex-col space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span>Fase 3 · Protótipo</span>
+                </label>
+                <span className="font-mono text-[11px] text-slate-400">4.3</span>
               </div>
-              <span className="text-sm text-slate-500 font-medium dark:text-slate-400">Subetapa 4.3</span>
-            </div>
-            <div className="p-3 space-y-1.5 flex-1 flex flex-col">
               <textarea
-                rows={5}
-                placeholder="Montagem física/digital, circuitos eletrônicos, lógica em blocos e teste prático da solução..."
+                rows={6}
+                placeholder="Construção prática maker/digital, circuitos, programação e validação..."
                 value={plan.fase3PrototipagemSolucao}
                 onChange={(e) => handleChange('fase3PrototipagemSolucao', e.target.value)}
-                className="min-h-[150px] w-full resize-y rounded-md border border-slate-200 bg-slate-50 p-3 text-base leading-relaxed text-slate-800 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100"
+                className="min-h-[180px] w-full flex-1 resize-y rounded-xl border border-slate-200/80 bg-white/45 backdrop-blur-xs p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-100 dark:focus:bg-slate-900/70"
               />
             </div>
           </div>
         </div>
 
-        {/* Step Progression Buttons */}
-        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        {/* Navegação Inferior */}
+        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
           <button
             type="button"
             onClick={() => handleSelectStep(3)}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white cursor-pointer"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
+            <ChevronLeft className="w-4 h-4" />
             <span>Voltar</span>
           </button>
           <button
             type="button"
             onClick={() => handleSelectStep(5)}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md bg-[#005BAC] px-3 py-2.5 text-sm font-semibold leading-tight text-center text-white shadow-sm transition-colors hover:bg-[#004e96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:flex-none sm:px-5"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#005BAC] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#004e96] cursor-pointer"
           >
             <span>Continuar</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
 
       {/* ========================================================================= */}
-      {/* ETAPA 5: Detalhes Técnicos & Execução */}
+      {/* ETAPA 5: Execução Técnica e Roteiro */}
       {/* ========================================================================= */}
       <section
         id="secao-5-recursos"
-        hidden={activeStep !== 5}
-        className="border-b border-slate-200 py-4 dark:border-slate-800 sm:py-5"
+        className={activeStep === 5 ? stepSurfaceClass : 'hidden'}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
-          <div className="flex items-center gap-2.5 min-h-[44px]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-blue-100 bg-blue-50 text-sm font-bold text-[#005BAC] dark:border-blue-900/50 dark:bg-blue-950/60 dark:text-sky-400">
-              5
-            </div>
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">
-                Detalhes de execução técnica e roteiro
+        <div className="flex-1 flex flex-col gap-5">
+          {/* Cabeçalho da Etapa */}
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-[#005BAC] dark:text-sky-400">
+                  Etapa 05
+                </span>
+                {isStep5Complete && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <Check className="h-3 w-3 stroke-[2.5]" /> Preenchida
+                  </span>
+                )}
+              </div>
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                Execução técnica e roteiro
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Defina o tipo de produto, recursos didáticos, passo a passo e expectativas
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Especifique o formato do protótipo, os materiais utilizados, o roteiro e os objetivos esperados.
               </p>
             </div>
           </div>
-          {isStep5Complete && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              <Check className="w-3 h-3 stroke-[3]" /> Concluída
-            </span>
-          )}
-        </div>
 
-        <div className="space-y-4 text-sm">
-          {/* Tipo de Protótipo */}
-          <div>
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block mb-2">
-              Tipo de Produto / Protótipo
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 min-h-[44px]">
-              {TIPO_PROTOTIPO_OPTIONS.map((tipo) => {
-                const isSelected = plan.tipoPrototipo === tipo;
-                return (
-                  <button
-                    key={tipo}
-                    type="button"
-                    onClick={() => handleChange('tipoPrototipo', tipo)}
-                    className={`py-2.5 px-3 rounded-md text-base font-semibold transition-all flex items-center justify-center text-center cursor-pointer border ${
-                      isSelected
-                        ? 'bg-[#005BAC] text-white border-[#005BAC] shadow-xs ring-2 ring-[#005BAC]/20'
-                        : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    {tipo}
-                  </button>
-                );
-              })}
+          {/* Tipo de Produto / Protótipo & Recursos distribuídos na tela */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
+            <div className="lg:col-span-5 space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                {formConfig.fields.tipoPrototipo.label}
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {formConfig.fields.tipoPrototipo.options.map((tipo) => {
+                  const isSelected = plan.tipoPrototipo === tipo;
+                  return (
+                    <button
+                      key={tipo}
+                      type="button"
+                      onClick={() => handleChange('tipoPrototipo', tipo)}
+                      className={`flex items-center justify-center rounded-lg border px-3 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-[#005BAC] bg-[#005BAC] text-white shadow-xs'
+                          : 'border-slate-200/80 bg-white/45 backdrop-blur-xs text-slate-700 hover:border-slate-300 hover:bg-white/75 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
+                      }`}
+                    >
+                      <span>{tipo}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                Recursos Didáticos e Tecnológicos
+              </label>
+              <input
+                type="text"
+                placeholder="Ex: Arduino, sensores, protoboard, materiais recicláveis, notebooks..."
+                value={plan.recursosDidaticosTecnologicos}
+                onChange={(e) => handleChange('recursosDidaticosTecnologicos', e.target.value)}
+                className="w-full rounded-lg border border-slate-200/80 bg-white/45 backdrop-blur-xs px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-100 dark:focus:bg-slate-900/70"
+              />
             </div>
           </div>
 
-          {/* Recursos Didáticos e Tecnológicos */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-              Recursos Didáticos e Tecnológicos Utilizados
-            </label>
-            <input
-              type="text"
-              placeholder="Ex: Arduino, Sensor HL-69, Jumper Wires, Chromebooks, Protoboard..."
-              value={plan.recursosDidaticosTecnologicos}
-              onChange={(e) => handleChange('recursosDidaticosTecnologicos', e.target.value)}
-              className="w-full p-2.5 min-h-[44px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md text-base font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005BAC] focus:border-[#005BAC]"
-            />
-          </div>
+          {/* Roteiro Pedagógico & Expectativa de Aprendizagem expandindo verticalmente */}
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="flex flex-col space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                Roteiro Pedagógico · Passo a Passo
+              </label>
+              <textarea
+                rows={5}
+                placeholder="1. Acolhimento e desafio; 2. Experimentação; 3. Montagem e programação; 4. Socialização..."
+                value={plan.roteiroPedagógico}
+                onChange={(e) => handleChange('roteiroPedagógico', e.target.value)}
+                className="min-h-[160px] w-full flex-1 resize-y rounded-xl border border-slate-200/80 bg-white/45 backdrop-blur-xs p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-100 dark:focus:bg-slate-900/70"
+              />
+            </div>
 
-          {/* Roteiro Pedagógico */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-              Resumo do Roteiro Pedagógico (Passo a Passo)
-            </label>
-            <textarea
-              rows={3}
-              placeholder="1. Introdução à eletrônica; 2. Diagramação do circuito; 3. Lógica condicional; 4. Teste em campo real..."
-              value={plan.roteiroPedagógico}
-              onChange={(e) => handleChange('roteiroPedagógico', e.target.value)}
-              className="w-full p-2.5 min-h-[44px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md text-base font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#005BAC] focus:border-[#005BAC]"
-            />
-          </div>
-
-          {/* Expectativa de Aprendizagem */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 block">
-              Expectativa de Aprendizagem
-            </label>
-            <textarea
-              rows={3}
-              placeholder="Compreender o funcionamento de sensores e atuar na lógica de programação para sustentabilidade..."
-              value={plan.expectativaAprendizagem}
-              onChange={(e) => handleChange('expectativaAprendizagem', e.target.value)}
-              className="w-full p-2.5 min-h-[44px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-md text-base font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#005BAC] focus:border-[#005BAC]"
-            />
+            <div className="flex flex-col space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                Expectativa de Aprendizagem
+              </label>
+              <textarea
+                rows={5}
+                placeholder="Competências, conhecimentos e atitudes que se espera desenvolver nos participantes..."
+                value={plan.expectativaAprendizagem}
+                onChange={(e) => handleChange('expectativaAprendizagem', e.target.value)}
+                className="min-h-[160px] w-full flex-1 resize-y rounded-xl border border-slate-200/80 bg-white/45 backdrop-blur-xs p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#005BAC] focus:bg-white/80 focus:outline-none focus:ring-2 focus:ring-[#005BAC]/20 dark:border-slate-800/90 dark:bg-slate-950/35 dark:text-slate-100 dark:focus:bg-slate-900/70"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Final Actions Dock */}
-        <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        {/* Navegação e Ações Finais */}
+        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => handleSelectStep(4)}
-            className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:w-auto"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200/90 px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white cursor-pointer"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span>Voltar para Design Thinking</span>
+            <ChevronLeft className="w-4 h-4" />
+            <span>Voltar</span>
           </button>
 
-          <div className="w-full sm:w-auto flex items-center gap-2.5 min-h-[44px]">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onSave}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-2.5 text-base font-semibold text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:flex-none"
+              className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border border-slate-200/90 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
             >
-              <Save className="w-3.5 h-3.5 text-[#005BAC] dark:text-sky-400" />
-              <span>Salvar Plano</span>
+              <Save className="w-4 h-4 text-[#005BAC] dark:text-sky-400" />
+              <span>Salvar plano</span>
             </button>
 
             <button
               type="button"
               onClick={onGenerateReport}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md bg-[#005BAC] px-5 py-2.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#004e96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BAC] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 sm:flex-none"
+              className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg bg-[#005BAC] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#004e96] cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Gerar Relatório</span>
+              <Printer className="w-4 h-4" />
+              <span>Gerar relatório</span>
             </button>
           </div>
         </div>

@@ -4,14 +4,8 @@ import { AdminManagementPanel } from '@/components/admin/AdminManagementPanel';
 import {
   AuthUser,
   CisebSessionPlan,
-  MODALIDADES_OPTIONS,
-  TEMAS_IMERSAO_OPTIONS,
+  PlannerFormConfig,
   UNIDADES_CISEB_OPTIONS,
-  ODS_OPTIONS,
-  BNCC_COMPETENCIAS_OPTIONS,
-  BNCC_EIXOS_HABILIDADES_OPTIONS,
-  TRILHAS_IMERSAO_OPTIONS,
-  TIPO_PROTOTIPO_OPTIONS,
 } from '@/types';
 import { subscribePlans } from '@/services/firebase/firestore.service';
 import {
@@ -53,6 +47,7 @@ export interface MonitoringDashboardProps {
   onLogout: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
+  formConfig: PlannerFormConfig;
   plans?: CisebSessionPlan[];
   activeSection: 'overview' | 'administration';
   onActiveSectionChange: (section: 'overview' | 'administration') => void;
@@ -140,11 +135,16 @@ function extractHours(carga: string | undefined): number {
   return 0;
 }
 
+function includeSavedValues(options: string[], savedValues: string[]): string[] {
+  return Array.from(new Set([...options, ...savedValues.filter(Boolean)]));
+}
+
 export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
   user,
   onLogout,
   theme,
   onToggleTheme,
+  formConfig,
   plans: propPlans,
   activeSection,
   onActiveSectionChange,
@@ -173,6 +173,39 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
   }, [propPlans]);
 
   const rawPlans = propPlans && Array.isArray(propPlans) ? propPlans : internalPlans;
+  const formOptions = useMemo(
+    () => ({
+      modalidades: includeSavedValues(
+        formConfig.fields.modalidade.options,
+        rawPlans.map((plan) => plan.modalidade)
+      ),
+      temas: includeSavedValues(
+        formConfig.fields.temaImersao.options,
+        rawPlans.map((plan) => plan.temaImersao)
+      ),
+      prototipos: includeSavedValues(
+        formConfig.fields.tipoPrototipo.options,
+        rawPlans.map((plan) => plan.tipoPrototipo)
+      ),
+      ods: includeSavedValues(
+        formConfig.fields.odsAplicada.options,
+        rawPlans.flatMap((plan) => plan.odsAplicada || [])
+      ),
+      competencias: includeSavedValues(
+        formConfig.fields.bnccCompetencias.options,
+        rawPlans.flatMap((plan) => plan.bnccCompetencias || [])
+      ),
+      eixos: includeSavedValues(
+        formConfig.fields.bnccEixosHabilidades.options,
+        rawPlans.flatMap((plan) => plan.bnccHabilidadesEixo || [])
+      ),
+      trilhas: includeSavedValues(
+        formConfig.fields.trilhaImersao.options,
+        rawPlans.map((plan) => plan.trilhaImersao)
+      ),
+    }),
+    [formConfig, rawPlans]
+  );
 
   // ─── CÁLCULOS DERIVADOS (useMemo) ────────────────────
 
@@ -277,7 +310,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
   // 3. Distribuição por Modalidade
   const modalidadeStats = useMemo(() => {
     const counts: Record<string, number> = {};
-    MODALIDADES_OPTIONS.forEach((m) => (counts[m] = 0));
+    formOptions.modalidades.forEach((m) => (counts[m] = 0));
 
     filteredPlans.forEach((p) => {
       const m = p.modalidade || 'Outros';
@@ -292,12 +325,12 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         pct: Math.round((count / total) * 100),
       }))
       .sort((a, b) => b.count - a.count);
-  }, [filteredPlans]);
+  }, [filteredPlans, formOptions.modalidades]);
 
   // 4. Distribuição por Tema de Imersão
   const temaStats = useMemo(() => {
     const counts: Record<string, number> = {};
-    TEMAS_IMERSAO_OPTIONS.forEach((t) => (counts[t] = 0));
+    formOptions.temas.forEach((t) => (counts[t] = 0));
 
     filteredPlans.forEach((p) => {
       const t = p.temaImersao || 'Outros';
@@ -312,12 +345,12 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         pct: Math.round((count / total) * 100),
       }))
       .sort((a, b) => b.count - a.count);
-  }, [filteredPlans]);
+  }, [filteredPlans, formOptions.temas]);
 
   // 5. Distribuição por Tipo de Protótipo
   const prototipoStats = useMemo(() => {
     const counts: Record<string, number> = {};
-    TIPO_PROTOTIPO_OPTIONS.forEach((t) => (counts[t] = 0));
+    formOptions.prototipos.forEach((t) => (counts[t] = 0));
 
     filteredPlans.forEach((p) => {
       const proto = p.tipoPrototipo || 'Outros';
@@ -332,7 +365,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         pct: Math.round((count / total) * 100),
       }))
       .sort((a, b) => b.count - a.count);
-  }, [filteredPlans]);
+  }, [filteredPlans, formOptions.prototipos]);
 
   // 6. Linha do Tempo / Atividade nos últimos 14 dias
   const timelineDays = useMemo(() => {
@@ -364,7 +397,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
   // 7. Cobertura de ODS
   const odsStats = useMemo(() => {
     const counts: Record<string, number> = {};
-    ODS_OPTIONS.forEach((ods) => (counts[ods] = 0));
+    formOptions.ods.forEach((ods) => (counts[ods] = 0));
 
     filteredPlans.forEach((p) => {
       if (Array.isArray(p.odsAplicada)) {
@@ -385,15 +418,15 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
 
     const maxCount = list[0]?.count || 0;
     return { list, topOds: maxCount > 0 ? list[0].name : null };
-  }, [filteredPlans]);
+  }, [filteredPlans, formOptions.ods]);
 
   // 8. Competências e Eixos BNCC
   const bnccStats = useMemo(() => {
     const compCounts: Record<string, number> = {};
-    BNCC_COMPETENCIAS_OPTIONS.forEach((c) => (compCounts[c] = 0));
+    formOptions.competencias.forEach((c) => (compCounts[c] = 0));
 
     const eixoCounts: Record<string, number> = {};
-    BNCC_EIXOS_HABILIDADES_OPTIONS.forEach((e) => (eixoCounts[e] = 0));
+    formOptions.eixos.forEach((e) => (eixoCounts[e] = 0));
 
     filteredPlans.forEach((p) => {
       if (Array.isArray(p.bnccCompetencias)) {
@@ -426,7 +459,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       .sort((a, b) => b.count - a.count);
 
     return { competencias, eixos };
-  }, [filteredPlans]);
+  }, [filteredPlans, formOptions.competencias, formOptions.eixos]);
 
   // 9. Tabela de Formadores
   const formadoresRanking = useMemo(() => {
@@ -561,7 +594,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       }
     >();
 
-    TRILHAS_IMERSAO_OPTIONS.forEach((trilha) => {
+    formOptions.trilhas.forEach((trilha) => {
       map.set(trilha, {
         unidades: new Set(),
         formadores: new Set(),
@@ -599,7 +632,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       list,
       topTrilha: maxTotal > 0 ? list[0].nome : null,
     };
-  }, [filteredPlans]);
+  }, [filteredPlans, formOptions.trilhas]);
 
   // ─── HELPERS DE RENDERIZAÇÃO ─────────────────────────
 
@@ -651,7 +684,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
             Indicadores e acompanhamento das ações pedagógicas nas unidades CISEB.
           </p>
         </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 shadow-sm">
+        <div className="flex items-center gap-2 self-start sm:self-auto rounded-xl border border-slate-200/80 bg-white/75 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 px-3.5 py-2 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <span className="h-2.5 w-2.5 rounded-full bg-[#D9A441]" />
           <div>
             <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Base consolidada</p>
@@ -663,7 +696,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       </motion.header>
       
       {/* ─── 1. BARRA DE FILTROS (STICKY) ─────────────────────────────────── */}
-      <div className="sticky top-16 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all">
+      <div className="sticky top-16 z-20 rounded-xl border border-slate-200/80 bg-white/80 p-3 sm:p-4 backdrop-blur-md transition-all dark:border-slate-800/90 dark:bg-slate-900/80 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           
           <div className="flex items-center gap-2">
@@ -739,7 +772,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
                     <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span>Todas as Modalidades</span>
                   </PopoverButton>
-                  {MODALIDADES_OPTIONS.map((m) => (
+                  {formOptions.modalidades.map((m) => (
                     <PopoverButton
                       key={m}
                       isSelected={selectedModalidade === m}
@@ -771,7 +804,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
                     <BookOpen className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span>Todos os Temas</span>
                   </PopoverButton>
-                  {TEMAS_IMERSAO_OPTIONS.map((t) => (
+                  {formOptions.temas.map((t) => (
                     <PopoverButton
                       key={t}
                       isSelected={selectedTema === t}
@@ -851,7 +884,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       >
         
         {/* KPI 1: Total de Planos */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between dark:border-slate-800/90 dark:bg-slate-900/75 dark:hover:bg-slate-900/90 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Total de Planos
@@ -871,7 +904,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         </div>
 
         {/* KPI 2: Formadores Ativos */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between dark:border-slate-800/90 dark:bg-slate-900/75 dark:hover:bg-slate-900/90 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Formadores Ativos
@@ -891,7 +924,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         </div>
 
         {/* KPI 3: Unidades com Planos */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between dark:border-slate-800/90 dark:bg-slate-900/75 dark:hover:bg-slate-900/90 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Unidades Ativas
@@ -911,7 +944,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         </div>
 
         {/* KPI 4: Média Planos/Formador */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between dark:border-slate-800/90 dark:bg-slate-900/75 dark:hover:bg-slate-900/90 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Média / Formador
@@ -931,7 +964,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         </div>
 
         {/* KPI 5: Planos Esta Semana */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between col-span-2 sm:col-span-1">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-4 backdrop-blur-md hover:bg-white/90 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between col-span-2 sm:col-span-1 dark:border-slate-800/90 dark:bg-slate-900/75 dark:hover:bg-slate-900/90 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Últimos 7 Dias
@@ -964,7 +997,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         {/* Gráfico A — Distribuição por Modalidade */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs flex flex-col justify-between">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-md flex flex-col justify-between dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -1014,7 +1047,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         </div>
 
         {/* Gráfico B — Distribuição por Tema de Imersão */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs flex flex-col justify-between">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-md flex flex-col justify-between dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -1061,7 +1094,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         </div>
 
         {/* Gráfico C — Distribuição por Tipo de Protótipo */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-[#B96845]/10 dark:bg-[#B96845]/20 flex items-center justify-center text-[#B96845]">
@@ -1105,7 +1138,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         </div>
 
         {/* Gráfico D — Linha do Tempo de Criação (Últimos 14 dias) */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
@@ -1163,7 +1196,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       </div>
 
       {/* ─── 4. PAINEL DE COBERTURA DE ODS ──────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs">
+      <div className="rounded-xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center text-teal-600 dark:text-teal-400">
@@ -1223,7 +1256,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         {/* Competências BNCC */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
               <GraduationCap className="w-4 h-4" />
@@ -1261,7 +1294,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
         </div>
 
         {/* Eixos de Habilidades BNCC */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/40 flex items-center justify-center text-sky-600 dark:text-sky-400">
               <Layers className="w-4 h-4" />
@@ -1302,8 +1335,8 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       </div>
 
       {/* ─── 6. TABELA DE FORMADORES (EXPANSÍVEL) ────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="rounded-xl border border-slate-200/80 bg-white/75 backdrop-blur-md overflow-hidden dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
+        <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-white/40 dark:bg-slate-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-[#005BAC] dark:text-sky-400" />
             <h2 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
@@ -1436,7 +1469,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
                                   return (
                                     <div
                                       key={p.id}
-                                      className="p-3.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-2"
+                                      className="p-3.5 rounded-xl border border-slate-200/80 bg-white/55 backdrop-blur-xs dark:border-slate-800/90 dark:bg-slate-950/40 shadow-xs space-y-2"
                                     >
                                       <div className="flex items-start justify-between gap-2">
                                         <h4
@@ -1511,8 +1544,8 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       </div>
 
       {/* ─── 7. TABELA DE UNIDADES CISEB (EXPANSÍVEL) ─────────────────────────── */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="rounded-xl border border-slate-200/80 bg-white/75 backdrop-blur-md overflow-hidden dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
+        <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 bg-white/40 dark:bg-slate-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Building2 className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             <h2 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
@@ -1615,7 +1648,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               
                               {/* Formadores na Unidade */}
-                              <div className="p-3.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                              <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white/55 backdrop-blur-xs dark:border-slate-800/90 dark:bg-slate-950/40 space-y-2">
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                                   <Users className="w-3.5 h-3.5 text-[#005BAC]" />
                                   <span>Formadores atuantes nesta unidade ({u.formadoresList.length}):</span>
@@ -1638,7 +1671,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
                               </div>
 
                               {/* Distribuição de Modalidades na Unidade */}
-                              <div className="p-3.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                              <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white/55 backdrop-blur-xs dark:border-slate-800/90 dark:bg-slate-950/40 space-y-2">
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                                   <BookOpen className="w-3.5 h-3.5 text-blue-600" />
                                   <span>Modalidades aplicadas nesta unidade:</span>
@@ -1684,7 +1717,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
       </div>
 
       {/* ─── 8. PAINEL DE TRILHAS DE IMERSÃO ────────────────────────────────── */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-xs">
+      <div className="rounded-xl border border-slate-200/80 bg-white/75 p-5 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 shadow-[0px_1px_0px_0px_hsla(0,0%,0%,0.02)_inset,0px_0px_0px_1px_rgba(255,255,255,0.06)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400">

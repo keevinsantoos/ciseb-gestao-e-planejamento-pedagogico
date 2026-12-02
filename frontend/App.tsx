@@ -3,7 +3,9 @@ import { motion } from 'motion/react';
 import {
   CisebSessionPlan,
   AuthUser,
+  DEFAULT_PLANNER_FORM_CONFIG,
   isPlanOwnedByUser,
+  PlannerFormConfig,
 } from '@/types';
 import { MAG_EXTERNAL_URL, STORAGE_KEYS } from '@/config/env';
 import { Header } from '@/components/layout/Header';
@@ -18,14 +20,20 @@ import { MonitoringDashboard } from '@/components/monitoring/MonitoringDashboard
 import { AccountManagerModal } from '@/components/modals/AccountManagerModal';
 import { ChangePasswordModal } from '@/components/modals/ChangePasswordModal';
 import { UnitSelectorModal } from '@/components/modals/UnitSelectorModal';
+import { PlannerFormConfigModal } from '@/components/admin/PlannerFormConfigModal';
 import {
   subscribePlans,
   savePlanToFirestore,
   deletePlanFromFirestore,
 } from '@/services/firebase/firestore.service';
 import { generatePedagogicalPlanApi } from '@/services/api/geminiApi';
+import {
+  savePlannerFormConfig,
+  subscribePlannerFormConfig,
+} from '@/services/firebase/plannerFormConfig.service';
 import { useAuth } from '@/hooks/useAuth';
 import { Sparkles, ExternalLink } from 'lucide-react';
+import { TextureOverlay } from '@/components/ui/texture-overlay';
 import magAvatar from '@/assets/images/mag_avatar_v2_1786994402829.jpg';
 
 const createEmptyPlan = (user?: AuthUser | null): CisebSessionPlan => ({
@@ -67,6 +75,11 @@ export default function App() {
     createEmptyPlan(currentUser)
   );
   const [savedPlans, setSavedPlans] = useState<CisebSessionPlan[]>([]);
+  const [plannerFormConfig, setPlannerFormConfig] = useState<PlannerFormConfig>(
+    DEFAULT_PLANNER_FORM_CONFIG
+  );
+  const [plannerFormConfigError, setPlannerFormConfigError] = useState<string | null>(null);
+  const [isPlannerFormConfigLoaded, setIsPlannerFormConfigLoaded] = useState(false);
   const [activeView, setActiveView] = useState<'hub' | 'edit' | 'report' | 'monitoring'>('hub');
   const [monitoringSection, setMonitoringSection] = useState<'overview' | 'administration'>('overview');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -112,6 +125,7 @@ export default function App() {
   const [isAccountsModalOpen, setIsAccountsModalOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isUnitModalOpen, setIsUnitModalOpen] = useState(false);
+  const [isPlannerFormConfigOpen, setIsPlannerFormConfigOpen] = useState(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -124,6 +138,39 @@ export default function App() {
     });
     return () => unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!currentUser) {
+      setPlannerFormConfig(DEFAULT_PLANNER_FORM_CONFIG);
+      setPlannerFormConfigError(null);
+      setIsPlannerFormConfigLoaded(false);
+      return;
+    }
+
+    setIsPlannerFormConfigLoaded(false);
+    const unsubscribe = subscribePlannerFormConfig(
+      (config) => {
+        setPlannerFormConfig(config);
+        setPlannerFormConfigError(null);
+        setIsPlannerFormConfigLoaded(true);
+      },
+      (error) => {
+        console.error('[App] Erro ao carregar configurações do formulário:', error);
+        setPlannerFormConfig(DEFAULT_PLANNER_FORM_CONFIG);
+        setPlannerFormConfigError(error.message);
+        setIsPlannerFormConfigLoaded(true);
+      }
+    );
+    return unsubscribe;
+  }, [currentUser?.id, currentUser?.uid]);
+
+  const handleSavePlannerFormConfig = async (config: PlannerFormConfig) => {
+    if (currentUser?.role !== 'monitoramento') {
+      throw new Error('Somente o perfil de monitoramento pode alterar o formulário.');
+    }
+
+    await savePlannerFormConfig(config, currentUser.uid || currentUser.id);
+  };
 
   // Keyboard shortcut: Ctrl+S or Cmd+S to save plan
   useEffect(() => {
@@ -338,6 +385,11 @@ export default function App() {
             setIsAccountsModalOpen(true);
           }
         }}
+        onOpenPlannerFormConfig={
+          currentUser.role === 'monitoramento' && isPlannerFormConfigLoaded
+            ? () => setIsPlannerFormConfigOpen(true)
+            : undefined
+        }
         onOpenUnitModal={() => setIsUnitModalOpen(true)}
         onChangePassword={() => setIsChangePasswordOpen(true)}
         onBackToHub={() => setActiveView('hub')}
@@ -355,8 +407,13 @@ export default function App() {
         onSavePlan={handleSavePlan}
       />
 
-      {/* Main View Area */}
-      <main className="flex-1 pb-16 print:pb-0 print:m-0 flex flex-col">
+      {/* Main View Area with Global Square Grid Texture */}
+      <main className="relative isolate flex-1 pb-16 print:pb-0 print:m-0 flex flex-col overflow-x-hidden">
+        <TextureOverlay
+          texture="grid"
+          opacity={0.8}
+          className="-z-10 fixed inset-0"
+        />
         {activeView === 'hub' ? (
           <Hub
             currentUser={currentUser}
@@ -373,6 +430,7 @@ export default function App() {
             onLogout={handleLogout}
             theme={theme}
             onToggleTheme={toggleTheme}
+            formConfig={plannerFormConfig}
             plans={savedPlans}
             activeSection={monitoringSection}
             onActiveSectionChange={setMonitoringSection}
@@ -386,6 +444,8 @@ export default function App() {
           >
             <SessionForm
               currentUser={currentUser}
+              formConfig={plannerFormConfig}
+              formConfigError={plannerFormConfigError}
               plan={currentPlan}
               onChange={setCurrentPlan}
               onAiAutoFillSection={handleAiAutoFillSection}
@@ -446,6 +506,14 @@ export default function App() {
         onClose={() => setIsAccountsModalOpen(false)}
         currentUser={currentUser}
       />
+
+      {isPlannerFormConfigOpen && currentUser.role === 'monitoramento' && (
+        <PlannerFormConfigModal
+          config={plannerFormConfig}
+          onClose={() => setIsPlannerFormConfigOpen(false)}
+          onSave={handleSavePlannerFormConfig}
+        />
+      )}
 
       <ChangePasswordModal
         isOpen={isChangePasswordOpen || !!mustChangePassword}

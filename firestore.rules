@@ -18,6 +18,50 @@ service cloud.firestore {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidPlannerFormField(field) {
+      return field is map
+        && field.keys().hasOnly(['label', 'options'])
+        && field.keys().hasAll(['label', 'options'])
+        && field.label is string && field.label.size() > 0 && field.label.size() <= 120
+        && field.options is list && field.options.size() > 0 && field.options.size() <= 80;
+    }
+
+    function isValidPlannerFormConfig(data) {
+      return data.keys().hasOnly(['fields', 'updatedAt', 'updatedBy'])
+        && data.keys().hasAll(['fields', 'updatedAt', 'updatedBy'])
+        && data.fields is map
+        && data.fields.keys().hasOnly([
+          'modalidade',
+          'temaImersao',
+          'turmaParticipante',
+          'bnccCompetencias',
+          'bnccEixosHabilidades',
+          'odsAplicada',
+          'trilhaImersao',
+          'tipoPrototipo'
+        ])
+        && data.fields.keys().hasAll([
+          'modalidade',
+          'temaImersao',
+          'turmaParticipante',
+          'bnccCompetencias',
+          'bnccEixosHabilidades',
+          'odsAplicada',
+          'trilhaImersao',
+          'tipoPrototipo'
+        ])
+        && isValidPlannerFormField(data.fields.modalidade)
+        && isValidPlannerFormField(data.fields.temaImersao)
+        && isValidPlannerFormField(data.fields.turmaParticipante)
+        && isValidPlannerFormField(data.fields.bnccCompetencias)
+        && isValidPlannerFormField(data.fields.bnccEixosHabilidades)
+        && isValidPlannerFormField(data.fields.odsAplicada)
+        && isValidPlannerFormField(data.fields.trilhaImersao)
+        && isValidPlannerFormField(data.fields.tipoPrototipo)
+        && data.updatedAt is string && data.updatedAt.size() <= 40
+        && data.updatedBy is string && data.updatedBy.size() <= 128;
+    }
+
     // ==========================================
     // 1. ESCOLAS CANÔNICAS (/escolas/{escolaId})
     // ==========================================
@@ -81,7 +125,18 @@ service cloud.firestore {
     }
 
     // ==========================================
-    // 4. PERGUNTAS E FAQ (/perguntas/{perguntaId})
+    // 4. CONFIGURAÇÃO GLOBAL DO FORMULÁRIO
+    // ==========================================
+    match /app_config/{configId} {
+      allow read: if isAuthenticated();
+      allow create, update: if configId == 'planner_form'
+        && isMonitoring()
+        && isValidPlannerFormConfig(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ==========================================
+    // 5. PERGUNTAS E FAQ (/perguntas/{perguntaId})
     // ==========================================
     function isValidPergunta(data) {
       return data.pergunta is string && data.pergunta.size() >= 3 && data.pergunta.size() <= 5000
