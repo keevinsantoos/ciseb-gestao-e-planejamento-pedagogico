@@ -128,11 +128,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     }`}
   >
     <section className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden px-6 py-10 sm:px-12 lg:px-[9vw]">
-      <div className="mx-auto w-full max-w-lg text-center">
+      <div className="mr-auto w-full max-w-lg text-left">
         <button
           type="button"
           onClick={() => setIsLoginOpen(false)}
-          className={`mb-8 inline-flex w-full items-center justify-center gap-2 text-sm transition-colors ${
+          className={`mb-8 inline-flex w-fit items-center justify-start gap-2 text-sm transition-colors ${
             isDark ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -161,7 +161,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           href={DEFAULT_SUPPORT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className={`mt-6 inline-flex w-full items-center justify-center gap-2 text-sm transition-colors hover:text-[#005BAC] ${
+          className={`mt-6 inline-flex items-center justify-start gap-2 text-sm transition-colors hover:text-[#005BAC] ${
             isDark ? 'text-slate-400' : 'text-slate-500'
           }`}
           aria-label="Abrir Central de Suporte CISEB em nova aba"
@@ -179,7 +179,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       }`}
     >
       <div className="mx-auto flex min-h-[500px] max-w-3xl flex-col lg:min-h-[calc(100vh-6rem)]">
-        <div className="flex items-center justify-center gap-4 py-2 sm:gap-6">
+        <div className="flex items-center justify-start gap-4 py-2 sm:gap-6">
           <DinovLogo
             className="h-12 w-auto sm:h-16"
             variant="light"
@@ -191,14 +191,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           />
         </div>
 
-        <div className="mt-10 border-b border-white/20 pb-6 text-center sm:mt-12">
+        <div className="mt-10 border-b border-white/20 pb-6 text-left sm:mt-12">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-sky-200">
             Educação · Inovação · Sustentabilidade
           </p>
-          <h2 className="mx-auto max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+          <h2 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             Ideias que fortalecem a educação pública.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-blue-100 sm:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-100 sm:text-base">
             Explore diretrizes, documentos e práticas pedagógicas em um só lugar.
           </p>
         </div>

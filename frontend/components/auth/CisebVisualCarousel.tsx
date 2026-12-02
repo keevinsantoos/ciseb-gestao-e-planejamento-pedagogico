@@ -55,10 +55,10 @@ export default function CisebVisualCarousel() {
 
   return (
     <section
-      className="flex flex-1 flex-col items-center justify-center py-8 text-center sm:py-10"
+      className="flex flex-1 flex-col items-start justify-center py-8 text-left sm:py-10"
       aria-label="Informações sobre o MIRI"
     >
-      <div className="flex w-full items-center justify-center gap-8">
+      <div className="flex w-full items-center justify-start gap-8">
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-sky-200">
             Tecnologia e inovação
@@ -88,11 +88,11 @@ export default function CisebVisualCarousel() {
         </div>
       </div>
 
-      <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/90 sm:text-base">
+      <p className="mt-4 max-w-2xl text-left text-sm leading-7 text-white/90 sm:text-base">
         {slides[currentSlide].description}
       </p>
 
-      <div className="mt-6 flex items-center justify-center gap-2" aria-label="Selecionar informação">
+      <div className="mt-6 flex items-center justify-start gap-2" aria-label="Selecionar informação">
         {slides.map((slide, index) => (
           <button
             key={slide.title}
