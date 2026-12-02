@@ -161,7 +161,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           href={DEFAULT_SUPPORT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className={`mt-6 inline-flex items-center justify-start gap-2 text-sm transition-colors hover:text-[#005BAC] ${
+          className={`mt-6 inline-flex w-full items-center justify-center gap-2 text-sm transition-colors hover:text-[#005BAC] ${
             isDark ? 'text-slate-400' : 'text-slate-500'
           }`}
           aria-label="Abrir Central de Suporte CISEB em nova aba"
